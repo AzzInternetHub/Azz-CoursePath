@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B1F4D" />
+  <meta name="description" content="Azz CoursePath by Azz Internet Hub — Ghana WASSCE programme eligibility checker." />
+  <title>Azz CoursePath — WASSCE Programme Matcher</title>
+  <link rel="icon" href="logo.jpg" type="image/jpeg" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Azz%20CoursePath%22%2C%22short_name%22%3A%22CoursePath%22%2C%22start_url%22%3A%22./index.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2306122C%22%2C%22theme_color%22%3A%22%230B1F4D%22%7D" />
+</head>
+<body>
+  <div class="aura aura-top" aria-hidden="true"></div>
+  <div class="aura aura-mid" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <button type="button" class="logo-trigger" id="logoTrigger" aria-label="Expand Azz CoursePath logo">
+          <img src="logo.jpg" alt="Azz CoursePath Logo" class="brand-logo" onerror="this.classList.add('logo-missing')" />
+          <span class="logo-fallback" aria-hidden="true">AC</span>
+        </button>
+        <div>
+          <span class="brand-name">Azz CoursePath</span>
+          <span class="brand-sub">by Azz Internet Hub</span>
+        </div>
+      </div>
+      <nav class="header-actions">
+        <a href="#checker" class="nav-link">Check Grades</a>
+        <a href="#plans" class="nav-link">Plans</a>
+        <button type="button" class="btn-ghost-sm" id="openLoginBtn">Sign In </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Ghana WASSCE Eligibility Checker &middot; Sample Mode Ready</div>
+          <h1>Know the exact <span class="text-accent">programmes</span> you qualify for in Ghana.</h1>
+          <p class="hero-lead">Enter all 8 WASSCE subjects (4 core + 4 electives). Azz CoursePath picks the required subjects per institution, calculates your aggregate, and shows your <strong>Safe</strong>, <strong>Possible</strong>, <strong>Reach</strong>, and <strong>Almost Qualified</strong> matches.</p>
+          <div class="hero-cta-row">
+            <a href="#checker" class="btn-primary">Check My Grades Free</a>
+            <a href="#plans" class="btn-outline-light">View Plans</a>
+          </div>
+          <div class="hero-trust">
+            <span>✓ All 8 subjects matched</span>
+            <span>✓ Instant free preview</span>
+            <span>✓ MoMo &amp; Card ready</span>
+          </div>
+        </div>
+        <div class="glass-card" aria-hidden="true">
+          <div class="demo-header"><span>Live Match Snapshot</span><span class="pill-yellow">SAMPLE</span></div>
+          <div class="demo-agg">
+            <div><div class="demo-label">Best Aggregate</div><div class="demo-value">12</div></div>
+            <div class="demo-badge-row">
+              <span class="status-chip chip-safe">Safe</span>
+              <span class="status-chip chip-possible">Possible</span>
+              <span class="status-chip chip-reach">Reach</span>
+            </div>
+          </div>
+          <div class="demo-rows">
+            <div class="demo-row"><span>BSc Computer Science</span><span class="status-chip chip-safe">Safe</span></div>
+            <div class="demo-row"><span>BSc Nursing</span><span class="status-chip chip-possible">Possible</span></div>
+            <div class="demo-row"><span>BSc Accounting &amp; Finance</span><span class="status-chip chip-almost">Almost</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="checker" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Enter Your 8 WASSCE Subjects</h2>
+          <p>We automatically pick the required core (Science or Social Studies) and best electives per institution.</p>
+        </div>
+
+        <form id="eligibilityForm" class="card form-card" novalidate>
+          <div class="form-row-3">
+            <div class="field">
+              <label for="shsProgramme">SHS Programme</label>
+              <select id="shsProgramme" required>
+                <option value="General Science">General Science</option>
+                <option value="Business">Business</option>
+                <option value="General Arts">General Arts</option>
+                <option value="Home Economics">Home Economics</option>
+                <option value="Visual Arts">Visual Arts</option>
+                <option value="Agricultural Science">Agricultural Science</option>
+                <option value="Technical">Technical / Engineering</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="levelFilter">Level (optional)</label>
+              <select id="levelFilter">
+                <option value="">All levels</option>
+                <option value="Degree">Degree</option>
+                <option value="HND">HND</option>
+                <option value="Diploma">Diploma</option>
+                <option value="Certificate">Certificate</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="routeFilter">Route (optional)</label>
+              <select id="routeFilter">
+                <option value="">All routes</option>
+                <option value="Regular">Regular</option>
+                <option value="Fee-Paying">Fee-Paying</option>
+                <option value="Sandwich">Sandwich</option>
+                <option value="Mature">Mature</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sub-section">
+            <div class="sub-title-row"><h3>4 Core Subjects</h3><span class="badge-soft">Required</span></div>
+            <div class="subjects-grid">
+              <div class="field"><label for="coreEnglish">English Language</label><select id="coreEnglish" class="grade-select" required></select></div>
+              <div class="field"><label for="coreMaths">Core Mathematics</label><select id="coreMaths" class="grade-select" required></select></div>
+              <div class="field"><label for="coreScience">Integrated Science</label><select id="coreScience" class="grade-select" required></select></div>
+              <div class="field"><label for="coreSocial">Social Studies</label><select id="coreSocial" class="grade-select" required></select></div>
+            </div>
+          </div>
+
+          <div class="sub-section">
+            <div class="sub-title-row"><h3>4 Elective Subjects</h3><span class="badge-soft">Auto-picked per school</span></div>
+            <div class="elective-list" id="electiveList"></div>
+          </div>
+
+          <div class="consent-box">
+            <label class="checkbox-label">
+              <input type="checkbox" id="privacyConsent" required />
+              <span>I consent to Azz CoursePath (by Azz Internet Hub) processing my grades solely to check programme eligibility under the <strong>Ghana Data Protection Act, 2012 (Act 843)</strong>. Results are guidance only and not an official admission decision.</span>
+            </label>
+          </div>
+
+          <div id="formError" class="inline-error" role="alert" hidden></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary btn-lg">Check My Eligibility (Free Preview)</button>
+            <button type="button" class="btn-secondary" id="loadDemoGradesBtn">Fill Sample Grades</button>
+          </div>
+        </form>
+
+        <section id="resultsSection" class="results-section" hidden>
+          <div class="preview-banner card">
+            <div class="preview-top">
+              <div>
+                <span class="eyebrow-sm" id="resultsModeBadge">Free Preview</span>
+                <h2 id="previewHeadline">You qualify for 0 programmes in 0 institutions</h2>
+                <p id="previewSubtext" class="muted"></p>
+              </div>
+              <div class="agg-pill">
+                <span class="agg-label">Default Aggregate</span>
+                <strong id="aggValue">--</strong>
+              </div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-card stat-safe"><span class="stat-num" id="safeCount">0</span><span class="stat-label">Safe</span></div>
+              <div class="stat-card stat-possible"><span class="stat-num" id="possibleCount">0</span><span class="stat-label">Possible</span></div>
+              <div class="stat-card stat-reach"><span class="stat-num" id="reachCount">0</span><span class="stat-label">Reach</span></div>
+              <div class="stat-card stat-almost"><span class="stat-num" id="almostCount">0</span><span class="stat-label">Almost Qualified</span></div>
+            </div>
+
+            <div class="preview-actions">
+              <a href="#plans" class="btn-primary">Unlock Full Results</a>
+              <button type="button" class="btn-outline-dark" id="toggleBreakdownBtn">Preview Full Breakdown</button>
+              <button type="button" class="btn-secondary" id="sendSmsBtn" hidden>Send SMS Copy</button>
+            </div>
+          </div>
+
+          <div id="breakdownContainer" class="breakdown-container" hidden>
+            <div id="breakdownNotice" class="breakdown-notice" hidden></div>
+            <div id="qualifiedResultsList" class="results-grid"></div>
+            <div id="almostSection" class="almost-section" hidden>
+              <h3>Almost Qualified (See What's Missing)</h3>
+              <div id="almostResultsList" class="results-grid"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="plans" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Simple, Affordable Plans</h2>
+          <p>All prices are calculated on the server. Pay safely with Paystack Mobile Money or Card.</p>
+        </div>
+        <div class="plans-grid" id="plansGrid">
+          <article class="plan-card"><h3>Basic</h3><div class="plan-price">GH&#8373;6</div><p class="plan-meta">1 check &middot; 24 hours</p><ul class="plan-list"><li>Full qualified programme list</li><li>Almost qualified hints</li><li>No cut-offs or SMS</li></ul><button type="button" class="btn-outline-dark plan-select-btn" data-plan="BASIC" data-name="Basic" data-price="6">Choose Basic</button></article>
+          <article class="plan-card plan-popular"><span class="popular-tag">Most Popular</span><h3>Medium</h3><div class="plan-price">GH&#8373;10</div><p class="plan-meta">3 checks &middot; 30 days</p><ul class="plan-list"><li>Cut-offs &amp; deadlines shown</li><li>SMS copy of results</li><li>Safe / Possible / Reach</li></ul><button type="button" class="btn-primary plan-select-btn" data-plan="MEDIUM" data-name="Medium" data-price="10">Choose Medium</button></article>
+          <article class="plan-card"><h3>Premium</h3><div class="plan-price">GH&#8373;26</div><p class="plan-meta">Unlimited &middot; Season</p><ul class="plan-list"><li>Deadline SMS reminders</li><li>Cut-off trends &amp; compare</li><li>PDF download &amp; WhatsApp</li></ul><button type="button" class="btn-outline-dark plan-select-btn" data-plan="PREMIUM" data-name="Premium" data-price="26">Choose Premium</button></article>
+          <article class="plan-card"><h3>3 Years</h3><div class="plan-price">GH&#8373;75</div><p class="plan-meta">3 application windows</p><ul class="plan-list"><li>Everything in Premium</li><li>No expiry for 3 windows</li><li>Locked to one phone</li></ul><button type="button" class="btn-outline-dark plan-select-btn" data-plan="FOREVER_3Y" data-name="3 Years" data-price="75">Choose 3 Years</button></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Azz CoursePath</strong> &middot; <span>by Azz Internet Hub</span><p class="footer-note">Guidance only — always verify official requirements with each institution.</p></div>
+      <div class="footer-actions">
+        <span class="footer-verified">Last Verified (Sample): 2026-12-21</span>
+        <button type="button" class="btn-ghost-sm" id="openReportBtn">Report an Error</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Expandable Logo Lightbox -->
+  <div id="logoModal" class="modal-backdrop" hidden>
+    <div class="modal-box modal-logo-box">
+      <button type="button" class="modal-close" data-close="logoModal">&times;</button>
+      <img src="logo.jpg" alt="Azz CoursePath Full HD Logo" class="modal-logo-img" />
+      <p class="modal-caption"><strong>Azz CoursePath</strong> &middot; by Azz Internet Hub</p>
+    </div>
+  </div>
+
+  <!-- Payment Checkout Modal -->
+  <div id="payModal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <button type="button" class="modal-close" data-close="payModal">&times;</button>
+      <h3>Unlock <span id="payPlanName">Medium</span> Plan</h3>
+      <p class="muted">Powered by Azz Internet Hub &middot; Paystack MoMo &amp; Card</p>
+      <form id="payForm" class="report-form">
+        <div class="field"><label for="payPhone">Ghana Phone Number (MoMo)</label><input id="payPhone" type="tel" placeholder="0241234567" required /></div>
+        <div class="field"><label for="payEmail">Email (for receipt)</label><input id="payEmail" type="email" placeholder="student@gmail.com" /></div>
+        <div class="field">
+          <label for="payCode">Promo or Ambassador Code (optional — one only)</label>
+          <div style="display:flex;gap:.5rem;">
+            <input id="payCode" placeholder="e.g. SAMPLE10" />
+            <button type="button" class="btn-secondary" id="applyCodeBtn">Check</button>
+          </div>
+          <small id="codeFeedback" class="muted"></small>
+        </div>
+        <div id="payMsg" class="inline-error" hidden></div>
+        <button type="submit" class="btn-primary btn-lg" id="paySubmitBtn">Proceed to Paystack</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- OTP Login Modal (SMS or Email) -->
+  <div id="loginModal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <button type="button" class="modal-close" data-close="loginModal">&times;</button>
+      <h3>Sign In with OTP</h3>
+      <p class="muted">Verify your Ghana phone (SMS) or email address.</p>
+      <div class="report-form">
+        <div class="field">
+          <label for="otpChannel">Verification Channel</label>
+          <select id="otpChannel"><option value="sms">Phone SMS (Hubtel)</option><option value="email">Email (MailApp)</option></select>
+        </div>
+        <div class="field"><label for="otpRecipient">Phone or Email</label><input id="otpRecipient" placeholder="0241234567 or you@gmail.com" /></div>
+        <button type="button" class="btn-secondary" id="requestOtpBtn">Send 6-Digit Code</button>
+        <div class="field"><label for="otpCodeInput">Enter 6-Digit Code</label><input id="otpCodeInput" placeholder="123456" maxlength="6" /></div>
+        <button type="button" class="btn-primary" id="verifyOtpBtn">Verify &amp; Unlock Session</button>
+        <div id="otpMsg" class="muted"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report an Error Modal -->
+  <div id="reportModal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <button type="button" class="modal-close" data-close="reportModal">&times;</button>
+      <h3>Report an Error</h3>
+      <form id="reportForm" class="report-form">
+        <div class="field"><label for="reportCategory">Category</label><select id="reportCategory"><option value="cutoff">Wrong aggregate cut-off</option><option value="electives">Wrong electives</option><option value="deadline">Outdated deadline/fees</option><option value="bug">App bug</option></select></div>
+        <div class="field"><label for="reportMessage">Details</label><textarea id="reportMessage" rows="3" placeholder="School, programme, and issue..." required></textarea></div>
+        <div id="reportStatus" class="muted" hidden></div>
+        <button type="submit" class="btn-primary">Submit Report</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

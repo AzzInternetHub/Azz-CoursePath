@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Azz CoursePath Admin — Azz Internet Hub</title>
+  <style>
+    :root { --blue:#0B1F4D; --yellow:#FACC15; --bg:#F4F7FD; --border:#DBE3F0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:#0F172A; display:flex; min-height:100vh; }
+    aside { width:225px; background:var(--blue); color:#fff; padding:1.2rem; display:flex; flex-direction:column; gap:.35rem; }
+    aside h2 { margin:0; font-size:1.05rem; }
+    aside small { color:var(--yellow); display:block; margin-bottom:1rem; }
+    aside button { text-align:left; background:transparent; color:#dbeafe; border:0; padding:.62rem .8rem; border-radius:8px; cursor:pointer; font-weight:600; }
+    aside button:hover, aside button.active { background:rgba(255,255,255,.12); color:var(--yellow); }
+    main { flex:1; padding:1.4rem 1.8rem; overflow-x:auto; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.9rem; margin-bottom:1.2rem; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:1.1rem; box-shadow:0 6px 20px rgba(11,31,77,.05); margin-bottom:1rem; }
+    .kpi { font-size:1.8rem; font-weight:900; color:var(--blue); }
+    .btn { background:var(--yellow); color:#06122C; border:0; padding:.5rem .95rem; border-radius:8px; font-weight:700; cursor:pointer; }
+    .btn-dark { background:var(--blue); color:#fff; border:0; padding:.45rem .8rem; border-radius:8px; font-weight:600; cursor:pointer; }
+    .btn-red { background:#FEE2E2; color:#991B1B; border:0; padding:.4rem .7rem; border-radius:8px; font-weight:700; cursor:pointer; }
+    table { width:100%; border-collapse:collapse; font-size:.83rem; margin-top:.6rem; }
+    th, td { border-bottom:1px solid var(--border); padding:.5rem; text-align:left; vertical-align:top; }
+    th { background:var(--blue); color:#fff; }
+    input, textarea { padding:.5rem; border:1px solid var(--border); border-radius:8px; width:100%; font-family:inherit; }
+    .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
+    .tag { display:inline-block; padding:.15rem .5rem; border-radius:999px; font-size:.72rem; font-weight:700; background:#FEF9C3; color:#854D0E; }
+    section { display:none; } section.active { display:block; }
+  </style>
+</head>
+<body>
+  <aside>
+    <h2>Azz CoursePath</h2>
+    <small>Admin &middot; Azz Internet Hub</small>
+    <button class="active" onclick="showTab('dashboard', this)">Dashboard</button>
+    <button onclick="showTab('import', this)">Import Centre</button>
+    <button onclick="showTab('plans', this)">Plans &amp; Prices</button>
+    <button onclick="showTab('promos', this)">Promo Codes</button>
+    <button onclick="showTab('ambassadors', this)">Ambassadors</button>
+    <button onclick="showTab('transactions', this)">Transactions</button>
+    <button onclick="showTab('errors', this)">Error Reports</button>
+    <button onclick="showTab('settings', this)">Settings &amp; Audit</button>
+  </aside>
+  <main>
+    <section id="tab-dashboard" class="active"><h1>Admin Dashboard</h1><div class="grid" id="kpiGrid">Loading...</div></section>
+    <section id="tab-import">
+      <h1>Import Centre</h1>
+      <div class="card">
+        <h3>A. PDF Import (Drive OCR + Gemini → Staging)</h3>
+        <div class="row-2"><input id="pdfFileId" placeholder="Google Drive PDF File ID" /><input id="pdfInstId" placeholder="Institution ID (e.g. INST-SAMPLE-01)" /></div>
+        <div style="margin-top:.6rem;display:flex;gap:.6rem;"><input id="pdfYear" value="2026/2027" style="max-width:160px" /><button class="btn" onclick="runPdf()">Extract to Staging</button></div>
+        <p id="pdfMsg" style="font-size:.84rem;color:#526077"></p>
+      </div>
+      <div class="card"><h3>Staging Review</h3><div id="stagingTable">Loading...</div></div>
+      <div class="card">
+        <h3>C. Quick Manual Programme</h3>
+        <div class="row-2"><input id="mInst" placeholder="Institution ID" /><input id="mName" placeholder="Programme Name" /><input id="mLevel" value="Degree" /><input id="mCutoff" type="number" placeholder="Cut-off" /><input id="mElec" placeholder="Electives (e.g. Physics AND Chemistry)" /><input id="mYear" value="2026/2027" /></div>
+        <button class="btn" style="margin-top:.6rem" onclick="addManual()">Save Programme</button>
+      </div>
+    </section>
+    <section id="tab-plans"><h1>Plans &amp; Prices</h1><div class="card" id="plansTable"></div></section>
+    <section id="tab-promos"><h1>Promo Codes</h1><div class="card" id="promosTable"></div></section>
+    <section id="tab-ambassadors"><h1>Ambassadors</h1><div class="card" id="ambTable"></div></section>
+    <section id="tab-transactions"><h1>Transactions</h1><div class="card" id="txTable"></div></section>
+    <section id="tab-errors"><h1>Error Reports</h1><div class="card" id="errorsTable"></div></section>
+    <section id="tab-settings"><h1>Settings &amp; Audit Log</h1><div class="card" id="settingsTable"></div><div class="card" id="auditTable"></div></section>
+  </main>
+  <script>
+    function showTab(name, btn) {
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('aside button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      if (btn) btn.classList.add('active');
+      loadTab(name);
+    }
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function tbl(id, rows, cols) {
+      if (!rows || !rows.length) { document.getElementById(id).innerHTML = '<p>No records.</p>'; return; }
+      var h = '<table><thead><tr>' + cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>';
+      rows.forEach(r => h += '<tr>' + cols.map(c => '<td>' + esc(r[c]) + '</td>').join('') + '</tr>');
+      document.getElementById(id).innerHTML = h + '</tbody></table>';
+    }
+    function loadTab(name) {
+      if (name === 'dashboard') {
+        google.script.run.withSuccessHandler(d => {
+          document.getElementById('kpiGrid').innerHTML =
+            '<div class="card"><div>Sales</div><div class="kpi">' + d.totalSales + '</div></div>' +
+            '<div class="card"><div>Revenue</div><div class="kpi">GH&#8373;' + d.totalRevenueGhs + '</div></div>' +
+            '<div class="card"><div>Pending Imports</div><div class="kpi">' + d.pendingImports + '</div></div>' +
+            '<div class="card"><div>Open Errors</div><div class="kpi">' + d.openErrors + '</div></div>';
+        }).adminGetDashboard();
+      } else if (name === 'import') {
+        google.script.run.withSuccessHandler(rows => {
+          var p = rows.filter(r => r.review_status === 'pending');
+          if (!p.length) { document.getElementById('stagingTable').innerHTML = '<p>No pending rows.</p>'; return; }
+          var h = '<table><thead><tr><th>Programme</th><th>Cut-off</th><th>Conf.</th><th>Excerpt</th><th>Action</th></tr></thead><tbody>';
+          p.forEach(r => h += '<tr><td><b>' + esc(r.programme_name) + '</b></td><td>' + esc(r.aggregate_cutoff) + '</td><td><span class="tag">' + esc(r.confidence) + '</span></td><td><small>' + esc(r.raw_excerpt) + '</small></td><td><button class="btn" onclick="okRow(\'' + esc(r.staging_id) + '\')">Approve</button> <button class="btn-red" onclick="noRow(\'' + esc(r.staging_id) + '\')">Reject</button></td></tr>');
+          document.getElementById('stagingTable').innerHTML = h + '</tbody></table>';
+        }).adminListTab('Import_Staging');
+      } else if (name === 'plans') google.script.run.withSuccessHandler(r => tbl('plansTable', r, ['plan_id','name','price_ghs','checks_limit','validity_days','is_popular','active'])).adminListTab('Plans');
+      else if (name === 'promos') google.script.run.withSuccessHandler(r => tbl('promosTable', r, ['code','discount_type','value','used_count','max_uses','expiry_date','active'])).adminListTab('PromoCodes');
+      else if (name === 'ambassadors') google.script.run.withSuccessHandler(r => tbl('ambTable', r, ['name','phone','referral_code','total_referrals','total_earned_ghs','payout_status','active'])).adminListTab('Ambassadors');
+      else if (name === 'transactions') {
+        google.script.run.withSuccessHandler(rows => {
+          var h = '<table><thead><tr><th>Ref</th><th>Phone</th><th>Plan</th><th>GH&#8373;</th><th>Status</th><th>Action</th></tr></thead><tbody>';
+          rows.forEach(r => h += '<tr><td>' + esc(r.reference) + '</td><td>' + esc(r.phone) + '</td><td>' + esc(r.plan_id) + '</td><td>' + esc(r.final_amount_ghs) + '</td><td>' + esc(r.status) + '</td><td>' + (r.status === 'pending' ? '<button class="btn-dark" onclick="rec(\'' + esc(r.reference) + '\')">Reconcile</button>' : '-') + '</td></tr>');
+          document.getElementById('txTable').innerHTML = h + '</tbody></table>';
+        }).adminListTab('Transactions');
+      } else if (name === 'errors') google.script.run.withSuccessHandler(r => tbl('errorsTable', r, ['report_id','phone','category','description','status','created_at'])).adminListTab('ErrorReports');
+      else if (name === 'settings') {
+        google.script.run.withSuccessHandler(r => tbl('settingsTable', r, ['key','value','description'])).adminListTab('Settings');
+        google.script.run.withSuccessHandler(r => tbl('auditTable', r.slice(-20).reverse(), ['created_at','admin_email','action','target_tab','target_id'])).adminListTab('AuditLog');
+      }
+    }
+    function runPdf() {
+      document.getElementById('pdfMsg').textContent = 'Running OCR + Gemini...';
+      google.script.run.withSuccessHandler(res => { document.getElementById('pdfMsg').textContent = 'Extracted ' + res.rows_extracted + ' rows.'; loadTab('import'); })
+        .withFailureHandler(e => document.getElementById('pdfMsg').textContent = 'Error: ' + e.message)
+        .adminExtractPdfToStaging(document.getElementById('pdfFileId').value.trim(), document.getElementById('pdfInstId').value.trim(), document.getElementById('pdfYear').value.trim());
+    }
+    function okRow(id) { google.script.run.withSuccessHandler(() => loadTab('import')).adminApproveStagingRow(id, {}); }
+    function noRow(id) { google.script.run.withSuccessHandler(() => loadTab('import')).adminRejectStagingRow(id, 'Rejected'); }
+    function rec(ref) { google.script.run.withSuccessHandler(res => { alert(JSON.stringify(res)); loadTab('transactions'); }).adminReconcileTransaction(ref); }
+    function addManual() {
+      google.script.run.withSuccessHandler(res => alert('Saved: ' + res.programme_id)).adminAddManualProgramme({
+        institution_id: document.getElementById('mInst').value.trim(),
+        programme_name: document.getElementById('mName').value.trim(),
+        level: document.getElementById('mLevel').value.trim(),
+        aggregate_cutoff: document.getElementById('mCutoff').value,
+        elective_groups: document.getElementById('mElec').value.trim(),
+        admission_year: document.getElementById('mYear').value.trim()
+      });
+    }
+    loadTab('dashboard');
+  </script>
+</body>
+</html>
