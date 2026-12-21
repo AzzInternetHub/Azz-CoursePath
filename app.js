@@ -7,7 +7,7 @@
   'use strict';
 
   // ===== CONFIG: Paste your deployed Apps Script Web App URL here =====
-  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyM5M22_xJp7r8iT_yWJyd7qHfxipt4uQdh139X9aACU7-RdIoP7rPt6fJCVolLS9vt/exec';
+  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzra4FSS7BnQvzkqV74qKk-AC2_-JUVWt-Xf_qVijpXl_tj1ocZhHT_aXFPuI0Xqh6kJA/exec';
 
   var GRADES = ['A1', 'B2', 'B3', 'C4', 'C5', 'C6', 'D7', 'E8', 'F9'];
   var GRADE_POINTS = { A1: 1, B2: 2, B3: 3, C4: 4, C5: 5, C6: 6, D7: 7, E8: 8, F9: 9 };
