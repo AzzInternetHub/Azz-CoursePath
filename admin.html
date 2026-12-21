@@ -5,250 +5,310 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Azz CoursePath — Admin Portal</title>
   <style>
-    :root { --navy: #0B1F4D; --deep: #06122C; --gold: #FACC15; --bg: #f1f5f9; --text: #0f172a; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; font-size: 15.5px; background: var(--bg); color: var(--text); }
-    [hidden] { display: none !important; }
-    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(145deg, var(--deep), var(--navy)); }
-    .card { background: #fff; border-radius: 18px; padding: 28px 24px; width: 100%; max-width: 440px; box-shadow: 0 18px 45px rgba(0,0,0,0.28); }
-    h1 { margin: 0 0 6px; font-size: 1.5rem; color: var(--navy); }
-    .sub { margin: 0 0 18px; color: #475569; font-size: 0.95rem; }
-    .badge { display: inline-block; background: #fef9c3; color: #854d0e; font-size: 0.82rem; font-weight: 600; padding: 6px 10px; border-radius: 8px; margin-bottom: 16px; }
-    label { display: block; font-weight: 600; margin: 12px 0 6px; font-size: 0.92rem; }
-    input { width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 1rem; }
-    button { width: 100%; margin-top: 16px; padding: 13px; border: 0; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; }
-    .btn-primary { background: var(--gold); color: var(--deep); }
-    .btn-navy { background: var(--navy); color: #fff; }
-    .status { margin-top: 14px; padding: 11px 12px; border-radius: 10px; font-size: 0.92rem; }
-    .status.err { background: #fee2e2; color: #991b1b; }
-    .status.ok { background: #dcfce7; color: #166534; }
-    .dash { max-width: 1100px; margin: 0 auto; padding: 24px 18px 60px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .kpi { background: #fff; border-radius: 14px; padding: 18px; border-left: 5px solid var(--gold); box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
-    .kpi .num { font-size: 1.8rem; font-weight: 800; color: var(--navy); }
-    .panel { background: #fff; border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
-    th { color: var(--navy); font-weight: 700; }
-    .pill-ok { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 99px; font-weight: 600; font-size: 0.8rem; }
-    .pill-fail { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 99px; font-weight: 600; font-size: 0.8rem; }
+    :root { --navy:#0B1F4D; --deep:#06122C; --gold:#FACC15; --bg:#f1f5f9; --text:#0f172a; --muted:#475569; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; font-size:15.5px; background:var(--bg); color:var(--text); }
+    .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:linear-gradient(145deg,var(--deep),var(--navy)); }
+    .card { background:#fff; border-radius:18px; padding:28px 24px; width:100%; max-width:440px; box-shadow:0 18px 45px rgba(0,0,0,0.28); }
+    h1 { margin:0 0 6px; font-size:1.5rem; color:var(--navy); }
+    h2 { margin:0 0 12px; font-size:1.18rem; color:var(--navy); }
+    .sub { margin:0 0 16px; color:var(--muted); font-size:0.95rem; }
+    .badge { display:inline-block; background:#fef9c3; color:#854d0e; font-size:0.84rem; font-weight:600; padding:7px 10px; border-radius:8px; margin-bottom:14px; }
+    label { display:block; font-weight:600; margin:12px 0 6px; font-size:0.92rem; color:var(--navy); }
+    input, select, textarea { width:100%; padding:11px 13px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:0.98rem; font-family:inherit; background:#fff; }
+    button { padding:12px 16px; border:0; border-radius:10px; font-size:0.98rem; font-weight:700; cursor:pointer; }
+    .full { width:100%; margin-top:14px; }
+    .btn-primary { background:var(--gold); color:var(--deep); }
+    .btn-navy { background:var(--navy); color:#fff; }
+    .status { margin-top:12px; padding:11px 12px; border-radius:10px; font-size:0.92rem; font-weight:600; }
+    .status.err { background:#fee2e2; color:#991b1b; }
+    .status.ok { background:#dcfce7; color:#166534; }
+    .dash { max-width:1120px; margin:0 auto; padding:22px 16px 60px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
+    .kpi { background:#fff; border-radius:14px; padding:16px; border-left:5px solid var(--gold); box-shadow:0 2px 8px rgba(15,23,42,0.06); }
+    .kpi .num { font-size:1.75rem; font-weight:800; color:var(--navy); }
+    .tabs { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:16px; }
+    .tab-btn { background:#fff; color:var(--navy); border:1.5px solid var(--border); white-space:nowrap; }
+    .tab-btn.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+    .panel { background:#fff; border-radius:16px; padding:20px; margin-bottom:18px; box-shadow:0 2px 10px rgba(15,23,42,0.06); overflow-x:auto; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+    table { width:100%; border-collapse:collapse; font-size:0.92rem; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--border); white-space:nowrap; }
+    th { color:var(--navy); font-weight:700; }
+    .pill-ok { background:#dcfce7; color:#166534; padding:3px 8px; border-radius:99px; font-weight:700; font-size:0.8rem; }
+    .pill-fail { background:#fee2e2; color:#991b1b; padding:3px 8px; border-radius:99px; font-weight:700; font-size:0.8rem; }
   </style>
 </head>
 <body>
 
-  <!-- ADMIN LOGIN SCREEN -->
+  <!-- LOGIN -->
   <div id="loginScreen" class="login-wrap">
     <div class="card">
       <h1>Azz CoursePath Admin</h1>
       <p class="sub">Protected by Email OTP, Device ID &amp; required GPS location.</p>
       <div class="badge">Location permission is required — denying it blocks login.</div>
-
       <div id="step1">
         <label for="adminEmail">Admin Email</label>
-        <input type="email" id="adminEmail" placeholder="aazzinternethub@gmail.com" autocomplete="email">
-        <button id="sendOtpBtn" class="btn-navy">Allow Location &amp; Send OTP</button>
+        <input type="email" id="adminEmail" placeholder="aazzinternethub@gmail.com">
+        <button id="sendOtpBtn" class="btn-navy full">Allow Location &amp; Send OTP</button>
       </div>
-
       <div id="step2" hidden>
         <label for="adminOtp">6-Digit OTP</label>
         <input type="text" id="adminOtp" inputmode="numeric" maxlength="6" placeholder="123456">
-        <button id="verifyBtn" class="btn-primary">Verify &amp; Open Admin Portal</button>
+        <button id="verifyBtn" class="btn-primary full">Verify &amp; Open Admin Portal</button>
       </div>
-
       <div id="loginStatus" class="status" hidden></div>
     </div>
   </div>
 
-  <!-- ADMIN DASHBOARD -->
+  <!-- DASHBOARD -->
   <div id="dashboard" class="dash" hidden>
     <div class="topbar">
       <div>
         <h1>Azz CoursePath Admin Portal</h1>
         <p id="adminMeta" class="sub" style="margin:0;"></p>
       </div>
-      <button id="logoutBtn" class="btn-navy" style="width:auto;margin:0;padding:10px 18px;">Sign Out</button>
+      <button id="logoutBtn" class="btn-navy">Sign Out</button>
     </div>
 
     <div class="kpis">
       <div class="kpi"><div>Student Accounts</div><div id="kpiUsers" class="num">0</div></div>
       <div class="kpi"><div>Saved Searches</div><div id="kpiSearches" class="num">0</div></div>
       <div class="kpi"><div>Programmes</div><div id="kpiProgs" class="num">0</div></div>
-      <div class="kpi"><div>Login Log Entries</div><div id="kpiLogs" class="num">0</div></div>
+      <div class="kpi"><div>Login Logs</div><div id="kpiLogs" class="num">0</div></div>
     </div>
 
-    <div class="panel">
-      <h2 style="margin-top:0;color:#0B1F4D;">Admin Login Security Logs (Location &amp; Device ID)</h2>
-      <table>
-        <thead>
-          <tr><th>Status</th><th>Email</th><th>Device ID</th><th>Location (Lat, Lng)</th><th>Reason</th><th>Time</th></tr>
-        </thead>
-        <tbody id="logsTable"></tbody>
-      </table>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabOverview">Overview &amp; Security</button>
+      <button class="tab-btn" data-tab="tabImport">AI PDF &amp; Bulk Import</button>
+      <button class="tab-btn" data-tab="tabProgrammes">Programmes</button>
+      <button class="tab-btn" data-tab="tabPayments">Payments</button>
+      <button class="tab-btn" data-tab="tabPromos">Promos &amp; Ambassadors</button>
     </div>
 
-    <div class="panel">
-      <h2 style="margin-top:0;color:#0B1F4D;">Recent Student Accounts</h2>
-      <table>
-        <thead>
-          <tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th></tr>
-        </thead>
-        <tbody id="usersTable"></tbody>
-      </table>
+    <div id="adminBanner" class="status" hidden style="margin-bottom:14px;"></div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <div id="tabOverview" class="tab-pane">
+      <div class="panel">
+        <h2>Admin Login Security Logs (Location &amp; Device ID)</h2>
+        <table>
+          <thead><tr><th>Status</th><th>Email</th><th>Device ID</th><th>Location</th><th>Reason</th><th>Time</th></tr></thead>
+          <tbody id="logsTable"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>Recent Student Accounts</h2>
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th></tr></thead>
+          <tbody id="usersTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: AI PDF & BULK TEXT IMPORT -->
+    <div id="tabImport" class="tab-pane" hidden>
+      <div class="panel">
+        <h2>Upload Admission PDF (Gemini AI)</h2>
+        <p class="sub">Upload an official PDF brochure — Gemini extracts programmes &amp; cut-offs straight into your Google Sheet.</p>
+        <input type="file" id="pdfFileInput" accept="application/pdf">
+        <button id="uploadPdfBtn" class="btn-primary full">Extract &amp; Import PDF</button>
+      </div>
+      <div class="panel">
+        <h2>Paste Bulk Text (AI Sort &amp; Extract)</h2>
+        <textarea id="bulkTextInput" rows="7" placeholder="Paste any university cut-off list, programme table, or raw text here..."></textarea>
+        <button id="extractTextBtn" class="btn-navy full">Sort &amp; Import Bulk Text</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: PROGRAMMES -->
+    <div id="tabProgrammes" class="tab-pane" hidden>
+      <div class="panel">
+        <h2>Add Programme Manually</h2>
+        <div class="grid-2">
+          <div><label>Institution</label><input id="pInst" placeholder="e.g. KNUST"></div>
+          <div><label>Programme Name</label><input id="pName" placeholder="e.g. BSc Computer Science"></div>
+          <div><label>Level</label><select id="pLevel"><option>Degree</option><option>HND</option><option>Diploma</option></select></div>
+          <div><label>Route</label><select id="pRoute"><option>Regular</option><option>Fee-Paying</option></select></div>
+          <div><label>Aggregate Cut-off</label><input id="pCutoff" type="number" placeholder="12"></div>
+          <div><label>Deadline</label><input id="pDeadline" type="date"></div>
+          <div><label>Elective Groups</label><input id="pElectives" placeholder="Biology AND (Chemistry OR Physics)"></div>
+          <div><label>Fees</label><input id="pFees" placeholder="GH₵2,800/yr"></div>
+        </div>
+        <button id="addProgBtn" class="btn-primary full">Save Programme</button>
+      </div>
+      <div class="panel">
+        <h2>Saved Programmes</h2>
+        <table>
+          <thead><tr><th>Programme</th><th>Institution</th><th>Level</th><th>Route</th><th>Cut-off</th></tr></thead>
+          <tbody id="progsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: PAYMENTS -->
+    <div id="tabPayments" class="tab-pane" hidden>
+      <div class="panel">
+        <h2>Recent Paystack Transactions</h2>
+        <table>
+          <thead><tr><th>Reference</th><th>Email</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="txTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5: PROMOS & AMBASSADORS -->
+    <div id="tabPromos" class="tab-pane" hidden>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Create Promo Code</h2>
+          <label>Code</label><input id="prCode" placeholder="AZZ2026">
+          <label>Discount (GH₵)</label><input id="prDiscount" type="number" step="0.5" value="1">
+          <label>Max Uses</label><input id="prMax" type="number" value="100">
+          <button id="addPromoBtn" class="btn-primary full">Add Promo Code</button>
+        </div>
+        <div class="panel">
+          <h2>Add Ambassador</h2>
+          <label>Code</label><input id="amCode" placeholder="KWAME10">
+          <label>Name</label><input id="amName" placeholder="Kwame Mensah">
+          <label>Phone</label><input id="amPhone" placeholder="0241234567">
+          <label>Commission (GH₵)</label><input id="amComm" type="number" step="0.5" value="1.5">
+          <button id="addAmbBtn" class="btn-navy full">Add Ambassador</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Active Promo Codes</h2>
+        <table><thead><tr><th>Code</th><th>Discount</th><th>Used / Max</th></tr></thead><tbody id="promosTable"></tbody></table>
+      </div>
+      <div class="panel">
+        <h2>Ambassadors</h2>
+        <table><thead><tr><th>Code</th><th>Name</th><th>Phone</th><th>Commission</th></tr></thead><tbody id="ambsTable"></tbody></table>
+      </div>
     </div>
   </div>
 
   <script>
-    // Replace with your deployed Apps Script /exec URL
-    var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzra4FSS7BnQvzkqV74qKk-AC2_-JUVWt-Xf_qVijpXl_tj1ocZhHT_aXFPuI0Xqh6kJA/exec';
+    // PASTE YOUR REAL APPS SCRIPT /exec URL HERE
+    var APPS_SCRIPT_URL = 'YOUR_APPS_SCRIPT_EXEC_URL_HERE';
     var state = { token: '', email: '', lat: null, lng: null, accuracy: null };
 
     function $(id) { return document.getElementById(id); }
-
-    function getOrCreateDeviceId() {
+    function getDeviceId() {
       var id = localStorage.getItem('azz_admin_device_id');
-      if (!id) {
-        id = (window.crypto && crypto.randomUUID)
-          ? crypto.randomUUID()
-          : 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
-        localStorage.setItem('azz_admin_device_id', id);
-      }
+      if (!id) { id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'dev-' + Date.now(); localStorage.setItem('azz_admin_device_id', id); }
       return id;
     }
-
-    function getDeviceInfo() {
-      return (navigator.platform || 'Unknown') + ' | ' + (navigator.userAgent || '').slice(0, 80);
+    function getDeviceInfo() { return (navigator.platform || 'Unknown') + ' | ' + (navigator.userAgent || '').slice(0, 70); }
+    function setStatus(id, msg, isErr) { var el = $(id); el.textContent = msg; el.className = 'status ' + (isErr ? 'err' : 'ok'); el.hidden = false; }
+    function apiPost(payload) {
+      return fetch(APPS_SCRIPT_URL.trim(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json(); });
     }
-
-    function setStatus(msg, isErr) {
-      var el = $('loginStatus');
-      el.textContent = msg;
-      el.className = 'status ' + (isErr ? 'err' : 'ok');
-      el.hidden = false;
-    }
-
-    function requestRequiredLocation() {
-      return new Promise(function (resolve, reject) {
-        if (!navigator.geolocation) {
-          return reject(new Error('Geolocation is not supported on this browser. Login blocked.'));
-        }
-        navigator.geolocation.getCurrentPosition(
-          function (pos) {
-            state.lat = pos.coords.latitude;
-            state.lng = pos.coords.longitude;
-            state.accuracy = pos.coords.accuracy;
-            resolve(pos.coords);
-          },
-          function () {
-            reject(new Error('Location permission denied. Login failed — allow location to access Admin Portal.'));
-          },
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-        );
+    function reqLoc() {
+      return new Promise(function (res, rej) {
+        if (!navigator.geolocation) return rej(new Error('Geolocation not supported.'));
+        navigator.geolocation.getCurrentPosition(function (p) { state.lat = p.coords.latitude; state.lng = p.coords.longitude; state.accuracy = p.coords.accuracy; res(p); },
+          function () { rej(new Error('Location permission denied. Login blocked.')); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
       });
     }
 
-    function apiPost(payload) {
-      return fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      }).then(function (r) { return r.json(); });
-    }
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.tab-pane').forEach(function (p) { p.hidden = true; });
+        btn.classList.add('active');
+        $(btn.dataset.tab).hidden = false;
+      });
+    });
 
     $('sendOtpBtn').addEventListener('click', function () {
       var email = $('adminEmail').value.trim().toLowerCase();
-      if (!email) return setStatus('Enter your admin email.', true);
-      setStatus('Requesting required location permission...', false);
-
-      requestRequiredLocation()
-        .then(function () {
-          setStatus('Location verified. Sending 6-digit OTP...', false);
-          return apiPost({
-            action: 'adminSendOtp',
-            email: email,
-            deviceId: getOrCreateDeviceId(),
-            deviceInfo: getDeviceInfo(),
-            latitude: state.lat,
-            longitude: state.lng,
-            accuracy: state.accuracy
-          });
-        })
-        .then(function (res) {
-          if (res && res.ok) {
-            state.email = email;
-            $('step1').hidden = true;
-            $('step2').hidden = false;
-            setStatus('OTP sent! Check your email inbox.', false);
-          } else {
-            setStatus((res && res.error) || 'Login blocked.', true);
-          }
-        })
-        .catch(function (err) {
-          setStatus(err.message || 'Location permission denied. Login failed.', true);
-        });
+      if (!email) return setStatus('loginStatus', 'Enter your admin email.', true);
+      setStatus('loginStatus', 'Requesting location...', false);
+      reqLoc().then(function () {
+        return apiPost({ action: 'adminSendOtp', email: email, deviceId: getDeviceId(), deviceInfo: getDeviceInfo(), latitude: state.lat, longitude: state.lng, accuracy: state.accuracy });
+      }).then(function (r) {
+        if (r && r.ok) { state.email = email; $('step1').hidden = true; $('step2').hidden = false; setStatus('loginStatus', 'OTP sent! Check email.', false); }
+        else setStatus('loginStatus', (r && r.error) || 'Blocked.', true);
+      }).catch(function (e) { setStatus('loginStatus', e.message, true); });
     });
 
     $('verifyBtn').addEventListener('click', function () {
-      var otp = $('adminOtp').value.trim();
-      if (otp.length !== 6) return setStatus('Enter the 6-digit OTP.', true);
-
-      apiPost({
-        action: 'adminVerifyLogin',
-        email: state.email,
-        otp: otp,
-        deviceId: getOrCreateDeviceId(),
-        deviceInfo: getDeviceInfo(),
-        latitude: state.lat,
-        longitude: state.lng,
-        accuracy: state.accuracy
-      }).then(function (res) {
-        if (res && res.ok) {
-          state.token = res.token;
-          loadDashboard();
-        } else {
-          setStatus((res && res.error) || 'Verification failed.', true);
-        }
-      });
+      apiPost({ action: 'adminVerifyLogin', email: state.email, otp: $('adminOtp').value.trim(), deviceId: getDeviceId(), deviceInfo: getDeviceInfo(), latitude: state.lat, longitude: state.lng, accuracy: state.accuracy })
+        .then(function (r) { if (r && r.ok) { state.token = r.token; loadDash(); } else setStatus('loginStatus', (r && r.error) || 'Failed.', true); });
     });
 
-    function loadDashboard() {
-      apiPost({
-        action: 'adminDashboard',
-        token: state.token,
-        deviceId: getOrCreateDeviceId()
-      }).then(function (res) {
-        if (!res || !res.ok) return setStatus((res && res.error) || 'Access denied.', true);
-        $('loginScreen').hidden = true;
-        $('dashboard').hidden = false;
-        $('adminMeta').textContent = state.email + ' · Device: ' + getOrCreateDeviceId().slice(0, 12) + '...';
-        $('kpiUsers').textContent = res.stats.users;
-        $('kpiSearches').textContent = res.stats.searches;
-        $('kpiProgs').textContent = res.stats.programmes;
-        $('kpiLogs').textContent = res.stats.loginLogs;
+    function loadDash() {
+      apiPost({ action: 'adminDashboard', token: state.token, deviceId: getDeviceId() }).then(function (r) {
+        if (!r || !r.ok) return setStatus('loginStatus', (r && r.error) || 'Denied.', true);
+        $('loginScreen').hidden = true; $('dashboard').hidden = false;
+        $('adminMeta').textContent = state.email + ' · Device: ' + getDeviceId().slice(0, 12) + '...';
+        $('kpiUsers').textContent = r.stats.users; $('kpiSearches').textContent = r.stats.searches;
+        $('kpiProgs').textContent = r.stats.programmes; $('kpiLogs').textContent = r.stats.loginLogs;
 
-        $('logsTable').innerHTML = res.recentLogs.map(function (l) {
+        $('logsTable').innerHTML = (r.recentLogs || []).map(function (l) {
           var cls = l.status === 'SUCCESS' ? 'pill-ok' : 'pill-fail';
           var loc = (l.latitude && l.longitude) ? Number(l.latitude).toFixed(4) + ', ' + Number(l.longitude).toFixed(4) : 'MISSING';
-          return '<tr><td><span class="' + cls + '">' + l.status + '</span></td>' +
-            '<td>' + l.email + '</td><td>' + String(l.device_id).slice(0, 12) + '</td>' +
-            '<td>' + loc + '</td><td>' + (l.reason || '') + '</td>' +
-            '<td>' + String(l.timestamp).slice(0, 16).replace('T', ' ') + '</td></tr>';
+          return '<tr><td><span class="' + cls + '">' + l.status + '</span></td><td>' + l.email + '</td><td>' + String(l.device_id).slice(0, 12) + '</td><td>' + loc + '</td><td>' + (l.reason || '') + '</td><td>' + String(l.timestamp).slice(0, 16).replace('T', ' ') + '</td></tr>';
         }).join('');
-
-        $('usersTable').innerHTML = res.recentUsers.map(function (u) {
-          return '<tr><td>' + u.full_name + '</td><td>' + u.email + '</td><td>' + u.phone + '</td>' +
-            '<td>' + String(u.created_at).slice(0, 10) + '</td></tr>';
+        $('usersTable').innerHTML = (r.recentUsers || []).map(function (u) {
+          return '<tr><td>' + u.full_name + '</td><td>' + u.email + '</td><td>' + u.phone + '</td><td>' + String(u.created_at).slice(0, 10) + '</td></tr>';
+        }).join('');
+        $('progsTable').innerHTML = (r.programmes || []).map(function (p) {
+          return '<tr><td>' + p.programme_name + '</td><td>' + p.institution_id + '</td><td>' + p.level + '</td><td>' + p.route + '</td><td>' + p.aggregate_cutoff + '</td></tr>';
+        }).join('');
+        $('txTable').innerHTML = (r.transactions || []).map(function (t) {
+          return '<tr><td>' + t.reference + '</td><td>' + t.email + '</td><td>' + t.plan_code + '</td><td>GH₵' + t.final_amount_ghs + '</td><td>' + t.status + '</td><td>' + String(t.created_at).slice(0, 10) + '</td></tr>';
+        }).join('');
+        $('promosTable').innerHTML = (r.promos || []).map(function (pr) {
+          return '<tr><td>' + pr.code + '</td><td>GH₵' + pr.discount_ghs + '</td><td>' + pr.used_count + '/' + pr.max_uses + '</td></tr>';
+        }).join('');
+        $('ambsTable').innerHTML = (r.ambassadors || []).map(function (a) {
+          return '<tr><td>' + a.code + '</td><td>' + a.name + '</td><td>' + a.phone + '</td><td>GH₵' + a.commission_ghs + '</td></tr>';
         }).join('');
       });
     }
 
+    $('uploadPdfBtn').addEventListener('click', function () {
+      var file = $('pdfFileInput').files[0];
+      if (!file) return setStatus('adminBanner', 'Choose a PDF file first.', true);
+      setStatus('adminBanner', 'Extracting PDF with Gemini AI...', false);
+      var reader = new FileReader();
+      reader.onload = function () {
+        var b64 = String(reader.result || '').split(',')[1];
+        apiPost({ action: 'adminImportPdf', token: state.token, deviceId: getDeviceId(), base64: b64 })
+          .then(function (r) { if (r && r.ok) { setStatus('adminBanner', 'Imported ' + r.count + ' programme(s)!', false); loadDash(); } else setStatus('adminBanner', (r && r.error) || 'PDF import failed.', true); });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('extractTextBtn').addEventListener('click', function () {
+      var txt = $('bulkTextInput').value.trim();
+      if (!txt) return setStatus('adminBanner', 'Paste text first.', true);
+      setStatus('adminBanner', 'Sorting & extracting with Gemini AI...', false);
+      apiPost({ action: 'adminImportText', token: state.token, deviceId: getDeviceId(), bulkText: txt })
+        .then(function (r) { if (r && r.ok) { setStatus('adminBanner', 'Imported ' + r.count + ' programme(s)!', false); $('bulkTextInput').value = ''; loadDash(); } else setStatus('adminBanner', (r && r.error) || 'Import failed.', true); });
+    });
+
+    $('addProgBtn').addEventListener('click', function () {
+      apiPost({ action: 'adminAddProgramme', token: state.token, deviceId: getDeviceId(), institution_name: $('pInst').value, programme_name: $('pName').value, level: $('pLevel').value, route: $('pRoute').value, aggregate_cutoff: $('pCutoff').value, deadline: $('pDeadline').value, elective_groups: $('pElectives').value, fees: $('pFees').value })
+        .then(function (r) { if (r && r.ok) { setStatus('adminBanner', 'Programme saved!', false); loadDash(); } else setStatus('adminBanner', (r && r.error) || 'Save failed.', true); });
+    });
+
+    $('addPromoBtn').addEventListener('click', function () {
+      apiPost({ action: 'adminAddPromo', token: state.token, deviceId: getDeviceId(), code: $('prCode').value, discount_ghs: $('prDiscount').value, max_uses: $('prMax').value })
+        .then(function (r) { if (r && r.ok) { setStatus('adminBanner', 'Promo code created!', false); loadDash(); } else setStatus('adminBanner', (r && r.error) || 'Failed.', true); });
+    });
+
+    $('addAmbBtn').addEventListener('click', function () {
+      apiPost({ action: 'adminAddAmbassador', token: state.token, deviceId: getDeviceId(), code: $('amCode').value, name: $('amName').value, phone: $('amPhone').value, commission_ghs: $('amComm').value })
+        .then(function (r) { if (r && r.ok) { setStatus('adminBanner', 'Ambassador added!', false); loadDash(); } else setStatus('adminBanner', (r && r.error) || 'Failed.', true); });
+    });
+
     $('logoutBtn').addEventListener('click', function () {
-      state.token = '';
-      $('dashboard').hidden = true;
-      $('loginScreen').hidden = false;
-      $('step1').hidden = false;
-      $('step2').hidden = true;
-      $('adminOtp').value = '';
+      state.token = ''; $('dashboard').hidden = true; $('loginScreen').hidden = false; $('step1').hidden = false; $('step2').hidden = true; $('adminOtp').value = '';
     });
   </script>
 </body>
