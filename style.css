@@ -338,3 +338,10 @@ button:disabled { opacity: 0.72; cursor: wait; }
 }
 .auth-msg.err { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 .auth-msg.ok  { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+.field input[type="date"] {
+  min-width: 0;
+  max-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
