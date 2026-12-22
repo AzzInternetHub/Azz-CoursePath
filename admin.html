@@ -72,6 +72,7 @@
       z-index: 40;
       background: rgba(6, 18, 44, 0.95);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: var(--white);
       padding: 12px 16px;
       box-shadow: 0 6px 20px rgba(6, 18, 44, 0.22);
@@ -155,6 +156,8 @@
     label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--navy-900); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       padding: 11px 12px;
       border: 1.5px solid var(--border);
       border-radius: 11px;
@@ -162,6 +165,7 @@
       font-family: inherit;
       background: #fbfdff;
     }
+    input[type="date"] { -webkit-appearance: none; appearance: none; }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--navy-900);
@@ -316,8 +320,30 @@
             <div class="grid-2">
               <div><label>Institution Name</label><input id="mpInst" required placeholder="e.g. KNUST" /></div>
               <div><label>Programme Name</label><input id="mpName" required placeholder="e.g. BSc Computer Science" /></div>
-              <div><label>Level</label><select id="mpLevel"><option>Degree</option><option>BTech</option><option>HND</option><option>Diploma</option></select></div>
-              <div><label>Session</label><select id="mpSession"><option>Regular</option><option>Parallel</option><option>Weekend</option><option>Distance</option></select></div>
+              <div>
+                <label>Level</label>
+                <select id="mpLevel">
+                  <option>Degree</option>
+                  <option>BTech</option>
+                  <option>HND</option>
+                  <option>Diploma</option>
+                  <option>Master</option>
+                  <option>PhD</option>
+                </select>
+              </div>
+              <div>
+                <label>Session / Entry Type</label>
+                <select id="mpSession">
+                  <option>Regular</option>
+                  <option>Fee-Paying</option>
+                  <option>Parallel</option>
+                  <option>Sandwich</option>
+                  <option>Weekend</option>
+                  <option>Distance</option>
+                  <option>Top-Up</option>
+                  <option>Postgraduate</option>
+                </select>
+              </div>
               <div><label>Cut-off Aggregate</label><input id="mpCutoff" type="number" min="6" max="54" value="18" required /></div>
               <div><label>Min Core Grade</label><select id="mpMinCore"><option>C6</option><option>C5</option><option>C4</option><option>B3</option><option>D7</option></select></div>
               <div><label>Deadline</label><input id="mpDeadline" type="date" /></div>
@@ -334,7 +360,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Programme</th><th>Institution</th><th>Level</th><th>Cut-off</th><th>Deadline</th><th>Action</th></tr>
+                <tr><th>Programme</th><th>Institution</th><th>Level</th><th>Session</th><th>Cut-off</th><th>Deadline</th><th>Action</th></tr>
               </thead>
               <tbody id="progsTableBody"></tbody>
             </table>
@@ -558,6 +584,7 @@
           <td><strong>${esc(p.name)}</strong></td>
           <td>${esc(p.institution_name)}</td>
           <td>${esc(p.level)}</td>
+          <td>${esc(p.session)}</td>
           <td>${esc(p.cutoff_aggregate)}</td>
           <td>${esc(String(p.deadline || '').slice(0, 10))}</td>
           <td><button class="btn btn-danger" onclick="deleteProg('${esc(p.programme_id)}')">Delete</button></td>
