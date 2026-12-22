@@ -10,11 +10,9 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Ambient Studio Aura Glows -->
   <div class="aura aura-top" aria-hidden="true"></div>
   <div class="aura aura-mid" aria-hidden="true"></div>
 
-  <!-- Sticky Frosted Glass Header -->
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand-group">
@@ -37,7 +35,6 @@
   </header>
 
   <main>
-    <!-- Hero Section with Studio Live Snapshot Card -->
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
@@ -47,7 +44,7 @@
           </div>
           <h1>Know the exact <span class="text-accent">programmes</span> you qualify for in Ghana.</h1>
           <p class="hero-lead">
-            Enter your 8 WASSCE subjects (4 core + 4 electives). See your aggregate and match count free — unlock the full list of programmes, cut-offs, and deadlines with Mobile Money or Card.
+            Enter your 8 WASSCE subjects (4 core + 4 electives). Masters, PhD &amp; Top-Up courses are automatically filtered out. Unlock full programme names, matched electives, cut-offs, and a <strong>free PDF email on plans from GH₵10 upwards</strong>.
           </p>
           <div class="hero-cta-row">
             <a href="#checker" class="btn btn-yellow">Check My Grades Free →</a>
@@ -56,11 +53,10 @@
           <div class="hero-trust">
             <span>✓ All 11 Ghanaian Languages</span>
             <span>✓ Free aggregate &amp; count</span>
-            <span>✓ Instant MoMo unlock</span>
+            <span>✓ Free PDF from GH₵10+</span>
           </div>
         </div>
 
-        <!-- Static Kid-Friendly Sample Visual Preview (No Free Test Bypass) -->
         <div class="hero-card" aria-hidden="true">
           <div class="glass-card preview-demo">
             <div class="demo-header">
@@ -88,7 +84,7 @@
                 <span class="status-chip chip-possible">Free</span>
               </div>
               <div class="demo-row">
-                <span><strong>3.</strong> Unlock names &amp; cut-offs</span>
+                <span><strong>3.</strong> Unlock list &amp; matched electives</span>
                 <span class="status-chip chip-lock">Paid</span>
               </div>
             </div>
@@ -97,13 +93,12 @@
       </div>
     </section>
 
-    <!-- Checker Form -->
     <section id="checker" class="section">
       <div class="container">
         <div class="section-head">
           <div>
             <h2>Enter Your 8 WASSCE Subjects</h2>
-            <p>All 4 core subjects + 4 electives (grouped by track, including all 11 WAEC Ghanaian Languages &amp; Arabic).</p>
+            <p>Choose your SHS programme &amp; entry category — Masters, PhD &amp; Top-Up programmes are automatically excluded.</p>
           </div>
           <div class="live-agg-pill">
             <span>Live Aggregate</span>
@@ -112,18 +107,32 @@
         </div>
 
         <form id="eligibilityForm" class="card form-card" novalidate>
-          <div class="field">
-            <label for="shsProgramme">SHS Programme</label>
-            <select id="shsProgramme" required>
-              <option value="">-- Select Your SHS Programme --</option>
-              <option value="General Science">General Science</option>
-              <option value="General Arts">General Arts</option>
-              <option value="Business">Business</option>
-              <option value="Home Economics">Home Economics</option>
-              <option value="Visual Arts">Visual Arts</option>
-              <option value="Agricultural Science">Agricultural Science</option>
-              <option value="Technical">Technical / Engineering</option>
-            </select>
+          <div class="grid-electives" style="margin-bottom:0.5rem;">
+            <div class="field">
+              <label for="shsProgramme">SHS Programme</label>
+              <select id="shsProgramme" required>
+                <option value="">-- Select Your SHS Programme --</option>
+                <option value="General Science">General Science</option>
+                <option value="General Arts">General Arts</option>
+                <option value="Business">Business</option>
+                <option value="Home Economics">Home Economics</option>
+                <option value="Visual Arts">Visual Arts</option>
+                <option value="Agricultural Science">Agricultural Science</option>
+                <option value="Technical">Technical / Engineering</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="entryTrack">Entry Category Filter</label>
+              <select id="entryTrack">
+                <option value="ALL_WASSCE">All WASSCE Programmes (Regular, Fee-Paying, HND, Diploma)</option>
+                <option value="UNDERGRAD_REGULAR">Undergraduate — Regular Only</option>
+                <option value="UNDERGRAD_FEE_PAYING">Undergraduate — Fee-Paying / Parallel</option>
+                <option value="UNDERGRAD_SANDWICH_WEEKEND">Sandwich / Weekend / Distance</option>
+                <option value="HND">HND (Higher National Diploma) Only</option>
+                <option value="DIPLOMA">Diploma / Certificate Only</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-group-title">4 Core Subjects</div>
@@ -194,14 +203,13 @@
       </div>
     </section>
 
-    <!-- Results Summary (Strict Paywall) -->
     <section id="resultsSection" class="section" hidden>
       <div class="container">
         <div class="card results-card">
           <div class="section-head tight">
             <div>
               <h2>Your Eligibility Summary</h2>
-              <p>Based on your 8 WASSCE subjects entered above.</p>
+              <p>Filtered to WASSCE entry programmes only (Masters, PhD &amp; Top-Up excluded).</p>
             </div>
           </div>
 
@@ -222,7 +230,15 @@
             <div class="paywall-icon" aria-hidden="true">🔒</div>
             <div>
               <h3>Full Programme Breakdown Is Locked</h3>
-              <p>Unlock every matching programme name, institution, cut-off aggregate, application deadline, and missing-subject tips by choosing a plan below.</p>
+              <p>Choose a plan below to unlock programme names, institutions, matched electives, cut-offs, and deadlines. Plans from <strong>GH₵10 upwards include a free automatic PDF emailed to you</strong>.</p>
+            </div>
+          </div>
+
+          <div id="basicWarningBanner" class="paywall-card" style="background:#fffbeb;border-color:#d97706;" hidden>
+            <div class="paywall-icon" aria-hidden="true">⚠️</div>
+            <div>
+              <h3 style="color:#92400e;">Basic Plan (GH₵6) — Print Before Closing This Window</h3>
+              <p style="color:#78350f;">The GH₵6 Basic plan does not include an emailed PDF. If you exit or refresh this page, you will lose access to this breakdown. Use the <strong>Print / Save PDF</strong> button below to keep a copy.</p>
             </div>
           </div>
 
@@ -231,7 +247,10 @@
           </button>
 
           <div id="breakdownContainer" class="breakdown-wrap" hidden>
-            <h3 class="breakdown-title">Qualified Programmes</h3>
+            <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+              <button id="printResultsBtn" class="btn btn-yellow btn-sm" type="button">🖨 Print / Save PDF</button>
+            </div>
+            <h3 class="breakdown-title">Qualified Programmes (Grouped by Entry Category)</h3>
             <div id="qualifiedList" class="prog-list"></div>
             <h3 class="breakdown-title">Almost Qualified</h3>
             <div id="almostList" class="prog-list"></div>
@@ -240,12 +259,11 @@
       </div>
     </section>
 
-    <!-- Plans Section -->
     <section id="plans" class="section plans-section">
       <div class="container">
         <div class="section-head centered">
           <h2>Choose a Plan</h2>
-          <p>Pay securely with Mobile Money or Card — powered by Paystack &middot; by Azz Internet Hub.</p>
+          <p>Pay securely with Mobile Money or Card — powered by Paystack &middot; <strong>Free automatic PDF report emailed on all plans from GH₵10 upwards.</strong></p>
         </div>
 
         <div class="promo-bar card">
@@ -259,7 +277,6 @@
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
@@ -268,39 +285,31 @@
       </div>
       <div class="footer-links">
         <button id="openErrorModalBtn" class="link-btn light" type="button">Report an Issue</button>
+        <a href="admin.html" class="link-btn light">Admin Portal</a>
       </div>
     </div>
   </footer>
 
-  <!-- Auth & My Account Modal (Scrollable Mobile-First) -->
+  <!-- Auth Modal -->
   <div id="authModal" class="modal-backdrop" hidden>
     <div class="modal-card">
       <button id="authModalClose" class="modal-close" type="button" aria-label="Close modal">&times;</button>
       <div id="authStatus" class="status-banner" hidden></div>
 
-      <!-- Sign In Step 1 -->
       <div id="viewSignIn" class="auth-view">
         <h3>Welcome Back</h3>
         <p class="modal-sub">Sign in with your email and password. We'll send a 6-digit 2FA code to keep your account safe.</p>
         <form id="formSignIn" class="form-stack">
-          <div class="field">
-            <label for="signInEmail">Email Address</label>
-            <input id="signInEmail" type="email" placeholder="you@example.com" required />
-          </div>
-          <div class="field">
-            <label for="signInPassword">Password</label>
-            <input id="signInPassword" type="password" placeholder="Enter password" required />
-          </div>
+          <div class="field"><label for="signInEmail">Email Address</label><input id="signInEmail" type="email" placeholder="you@example.com" required /></div>
+          <div class="field"><label for="signInPassword">Password</label><input id="signInPassword" type="password" placeholder="Enter password" required /></div>
           <button class="btn btn-navy btn-block" type="submit">Send 2FA Code</button>
         </form>
         <div class="auth-links">
-          <button class="link-btn" type="button" data-auth-nav="viewSignUp">Create Account</button>
-          <span>&middot;</span>
+          <button class="link-btn" type="button" data-auth-nav="viewSignUp">Create Account</button><span>&middot;</span>
           <button class="link-btn" type="button" data-auth-nav="viewForgot">Forgot Password?</button>
         </div>
       </div>
 
-      <!-- Sign In Step 2 (2FA OTP) -->
       <div id="viewSignInOtp" class="auth-view" hidden>
         <h3>Enter 2FA Code</h3>
         <p class="modal-sub">Check your email inbox (or Spam folder) for the 6-digit code.</p>
@@ -308,48 +317,24 @@
           <input id="signInOtpInput" class="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required />
           <button class="btn btn-yellow btn-block" type="submit">Verify &amp; Sign In</button>
         </form>
-        <div class="auth-links">
-          <button class="link-btn" type="button" data-auth-nav="viewSignIn">← Back to Sign In</button>
-        </div>
+        <div class="auth-links"><button class="link-btn" type="button" data-auth-nav="viewSignIn">← Back to Sign In</button></div>
       </div>
 
-      <!-- Sign Up Step 1 -->
       <div id="viewSignUp" class="auth-view" hidden>
         <h3>Create Your Account</h3>
         <p class="modal-sub">Save your WASSCE searches and access your paid breakdowns anytime.</p>
         <form id="formSignUp" class="form-stack">
-          <div class="field">
-            <label for="signUpName">Full Name</label>
-            <input id="signUpName" type="text" placeholder="Kwame Mensah" required />
-          </div>
-          <div class="field">
-            <label for="signUpPhone">Phone Number</label>
-            <input id="signUpPhone" type="tel" placeholder="024XXXXXXX" required />
-          </div>
-          <div class="field">
-            <label for="signUpEmail">Email Address</label>
-            <input id="signUpEmail" type="email" placeholder="you@example.com" required />
-          </div>
-          <div class="field">
-            <label for="signUpDob">Date of Birth</label>
-            <input id="signUpDob" type="date" required />
-          </div>
-          <div class="field">
-            <label for="signUpPassword">Password (min 6 characters)</label>
-            <input id="signUpPassword" type="password" minlength="6" placeholder="Create a password" required />
-          </div>
-          <div class="field">
-            <label for="signUpReferral">Referral Code (optional)</label>
-            <input id="signUpReferral" type="text" placeholder="Optional code" />
-          </div>
+          <div class="field"><label for="signUpName">Full Name</label><input id="signUpName" type="text" placeholder="Kwame Mensah" required /></div>
+          <div class="field"><label for="signUpPhone">Phone Number</label><input id="signUpPhone" type="tel" placeholder="024XXXXXXX" required /></div>
+          <div class="field"><label for="signUpEmail">Email Address</label><input id="signUpEmail" type="email" placeholder="you@example.com" required /></div>
+          <div class="field"><label for="signUpDob">Date of Birth</label><input id="signUpDob" type="date" required /></div>
+          <div class="field"><label for="signUpPassword">Password (min 6 characters)</label><input id="signUpPassword" type="password" minlength="6" placeholder="Create a password" required /></div>
+          <div class="field"><label for="signUpReferral">Referral Code (optional)</label><input id="signUpReferral" type="text" placeholder="Optional code" /></div>
           <button class="btn btn-navy btn-block" type="submit">Create Account &amp; Send OTP</button>
         </form>
-        <div class="auth-links">
-          <button class="link-btn" type="button" data-auth-nav="viewSignIn">Already have an account? Sign In</button>
-        </div>
+        <div class="auth-links"><button class="link-btn" type="button" data-auth-nav="viewSignIn">Already have an account? Sign In</button></div>
       </div>
 
-      <!-- Sign Up Step 2 (OTP) -->
       <div id="viewSignUpOtp" class="auth-view" hidden>
         <h3>Verify Your Email</h3>
         <p class="modal-sub">Enter the 6-digit code sent to your email to activate your account.</p>
@@ -359,7 +344,6 @@
         </form>
       </div>
 
-      <!-- Forgot Password Step 1 -->
       <div id="viewForgot" class="auth-view" hidden>
         <h3>Reset Password</h3>
         <p class="modal-sub">Enter your account email to receive a 6-digit reset code.</p>
@@ -367,12 +351,9 @@
           <input id="forgotEmail" type="email" placeholder="you@example.com" required />
           <button class="btn btn-navy btn-block" type="submit">Send Reset Code</button>
         </form>
-        <div class="auth-links">
-          <button class="link-btn" type="button" data-auth-nav="viewSignIn">← Back to Sign In</button>
-        </div>
+        <div class="auth-links"><button class="link-btn" type="button" data-auth-nav="viewSignIn">← Back to Sign In</button></div>
       </div>
 
-      <!-- Forgot Password Step 2 -->
       <div id="viewResetOtp" class="auth-view" hidden>
         <h3>Set New Password</h3>
         <form id="formResetOtp" class="form-stack">
@@ -382,7 +363,6 @@
         </form>
       </div>
 
-      <!-- My Account -->
       <div id="viewAccount" class="auth-view" hidden>
         <h3 id="acctName">My Account</h3>
         <p id="acctEmail" class="modal-sub"></p>
