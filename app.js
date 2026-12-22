@@ -46,6 +46,22 @@ const ELECTIVE_GROUPS = {
   ]
 };
 
+const CATEGORY_ORDER = [
+  'UNDERGRAD_REGULAR',
+  'UNDERGRAD_FEE_PAYING',
+  'UNDERGRAD_SANDWICH_WEEKEND',
+  'HND',
+  'DIPLOMA'
+];
+
+const CATEGORY_TITLES = {
+  UNDERGRAD_REGULAR: 'Undergraduate — Regular',
+  UNDERGRAD_FEE_PAYING: 'Undergraduate — Fee-Paying / Parallel',
+  UNDERGRAD_SANDWICH_WEEKEND: 'Sandwich / Weekend / Distance',
+  HND: 'HND (Higher National Diploma)',
+  DIPLOMA: 'Diploma / Certificate'
+};
+
 const state = {
   token: localStorage.getItem(TOKEN_KEY) || '',
   user: JSON.parse(localStorage.getItem(USER_KEY) || 'null'),
@@ -95,6 +111,7 @@ function bindEvents() {
   });
 
   document.getElementById('eligibilityForm')?.addEventListener('submit', handleEligibilitySubmit);
+  document.getElementById('printResultsBtn')?.addEventListener('click', () => window.print());
 
   document.getElementById('togglePhase2Breakdown')?.addEventListener('click', () => {
     if (!state.lastResult || !state.lastResult.unlocked) {
@@ -171,19 +188,26 @@ function renderPlans(plans, mode) {
   const grid = document.getElementById('plansGrid');
   if (!grid) return;
   const modeNote = mode === 'test' ? '<p class="mode-badge">Paystack Test Mode Active</p>' : '';
-  grid.innerHTML = plans.map(p => `
-    <article class="plan-card ${p.popular ? 'popular' : ''}">
-      ${p.popular ? '<span class="popular-badge">Most Popular</span>' : ''}
-      <h3>${escapeHtml(p.name)}</h3>
-      <div class="plan-price">GH₵${Number(p.price_ghs).toFixed(0)}</div>
-      <p class="plan-desc">${escapeHtml(p.description)}</p>
-      ${p.terms ? `<p class="plan-terms">${escapeHtml(p.terms)}</p>` : ''}
-      <button class="btn ${p.popular ? 'btn-yellow' : 'btn-navy'} btn-block select-plan-btn"
-              data-plan="${escapeHtml(p.plan_code)}">
-        Select ${escapeHtml(p.name)}
-      </button>
-    </article>
-  `).join('') + modeNote;
+  grid.innerHTML = plans.map(p => {
+    const price = Number(p.price_ghs || 0);
+    const pdfBadge = price >= 10
+      ? '<p class="plan-terms" style="color:#065f46;font-weight:800;font-style:normal;">✓ Free automatic PDF report emailed</p>'
+      : '<p class="plan-terms" style="color:#92400e;font-weight:700;font-style:normal;">⚠ No PDF email — print before closing</p>';
+    return `
+      <article class="plan-card ${p.popular ? 'popular' : ''}">
+        ${p.popular ? '<span class="popular-badge">Most Popular</span>' : ''}
+        <h3>${escapeHtml(p.name)}</h3>
+        <div class="plan-price">GH₵${price.toFixed(0)}</div>
+        <p class="plan-desc">${escapeHtml(p.description)}</p>
+        ${pdfBadge}
+        ${p.terms ? `<p class="plan-terms">${escapeHtml(p.terms)}</p>` : ''}
+        <button class="btn ${p.popular ? 'btn-yellow' : 'btn-navy'} btn-block select-plan-btn"
+                data-plan="${escapeHtml(p.plan_code)}">
+          Select ${escapeHtml(p.name)}
+        </button>
+      </article>
+    `;
+  }).join('') + modeNote;
 
   grid.querySelectorAll('.select-plan-btn').forEach(btn => {
     btn.addEventListener('click', () => startCheckout(btn.getAttribute('data-plan'), btn));
@@ -256,6 +280,7 @@ async function handleEligibilitySubmit(e) {
       action: 'checkEligibility',
       token: state.token || '',
       shsProgramme,
+      entryTrack: val('entryTrack') || 'ALL_WASSCE',
       core,
       electives
     });
@@ -282,6 +307,7 @@ function renderResults(res) {
   setText('resAlmostCount', res.almostQualifiedCount);
 
   const banner = document.getElementById('paywallBanner');
+  const basicWarn = document.getElementById('basicWarningBanner');
   const toggleBtn = document.getElementById('togglePhase2Breakdown');
   const box = document.getElementById('breakdownContainer');
   const qualList = document.getElementById('qualifiedList');
@@ -291,36 +317,55 @@ function renderResults(res) {
     qualList.innerHTML = '';
     almostList.innerHTML = '';
     box.hidden = true;
+    basicWarn.hidden = true;
     banner.hidden = false;
     toggleBtn.textContent = 'Unlock Full Breakdown (Choose a Plan) ↓';
     return;
   }
 
   banner.hidden = true;
+  basicWarn.hidden = Number(res.activePlanPrice || 0) >= 10;
   toggleBtn.textContent = 'Hide Full Breakdown ↑';
   box.hidden = false;
-  if (res.pdfEmailed) showToast('Your full PDF report has been emailed to you!');
+  if (res.pdfEmailed) showToast('Your full grouped PDF report has been emailed to you!');
 
-  qualList.innerHTML = (res.qualified || []).length === 0
-    ? '<p class="muted">No matching programmes found for these grades.</p>'
-    : res.qualified.map(p => `
-      <div class="prog-card">
-        <div class="prog-head">
-          <strong>${escapeHtml(p.name)}</strong>
-          <span class="tier-badge tier-${escapeHtml(p.tier.toLowerCase())}">${escapeHtml(p.tier)}</span>
+  const allQual = res.qualified || [];
+  if (!allQual.length) {
+    qualList.innerHTML = '<p class="muted">No matching WASSCE programmes found for this filter.</p>';
+  } else {
+    qualList.innerHTML = CATEGORY_ORDER.map(cat => {
+      const group = allQual.filter(p => (p.entry_category || 'UNDERGRAD_REGULAR') === cat);
+      if (!group.length) return '';
+      return `
+        <div style="grid-column:1 / -1;margin-top:8px;">
+          <h4 style="margin:6px 0 8px;color:#0b1f4d;font-size:0.98rem;border-bottom:2px solid #facc15;padding-bottom:4px;">
+            ${escapeHtml(CATEGORY_TITLES[cat] || cat)} (${group.length})
+          </h4>
         </div>
-        <div class="prog-meta">${escapeHtml(p.institution_name)} &middot; ${escapeHtml(p.level)} &middot; ${escapeHtml(p.session)}</div>
-        <div class="prog-meta">Your agg: <strong>${res.aggregate}</strong> | Cut-off: <strong>${escapeHtml(p.cutoff_aggregate)}</strong></div>
-        <div class="prog-meta">${p.deadline ? `Deadline: ${escapeHtml(String(p.deadline).slice(0, 10))} &middot; ` : ''}${escapeHtml(p.tuition_note || '')}</div>
-      </div>
-    `).join('');
+        ${group.map(p => `
+          <div class="prog-card">
+            <div class="prog-head">
+              <strong>${escapeHtml(p.name)}</strong>
+              <span class="tier-badge tier-${escapeHtml(p.tier.toLowerCase())}">${escapeHtml(p.tier)}</span>
+            </div>
+            <div class="prog-meta">${escapeHtml(p.institution_name)}</div>
+            <div class="prog-meta">${escapeHtml(p.entry_label || p.level)} &middot; Your agg: <strong>${res.aggregate}</strong> | Cut-off: <strong>${escapeHtml(p.cutoff_aggregate)}</strong></div>
+            ${(p.matched_electives && p.matched_electives.length)
+              ? `<div class="prog-meta" style="color:#065f46;font-weight:700;">Matched electives: ${escapeHtml(p.matched_electives.join(', '))}</div>`
+              : ''}
+            <div class="prog-meta">${p.deadline ? `Deadline: ${escapeHtml(String(p.deadline).slice(0, 10))} &middot; ` : ''}${escapeHtml(p.tuition_note || '')}</div>
+          </div>
+        `).join('')}
+      `;
+    }).join('');
+  }
 
   almostList.innerHTML = (res.almostQualified || []).length === 0
     ? '<p class="muted">None right now.</p>'
     : res.almostQualified.map(p => `
       <div class="prog-card almost">
         <strong>${escapeHtml(p.name)}</strong>
-        <div class="prog-meta">${escapeHtml(p.institution_name)} &middot; Cut-off: ${escapeHtml(p.cutoff_aggregate)}</div>
+        <div class="prog-meta">${escapeHtml(p.institution_name)} &middot; ${escapeHtml(p.entry_label || '')} &middot; Cut-off: ${escapeHtml(p.cutoff_aggregate)}</div>
         <div class="prog-meta missing">Missing: ${escapeHtml((p.missing || []).join(', '))}</div>
       </div>
     `).join('');
@@ -565,7 +610,7 @@ function showToast(msg) {
   t.textContent = msg;
   t.hidden = false;
   clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
+  window.__toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
 }
 function escapeHtml(str) {
   return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
