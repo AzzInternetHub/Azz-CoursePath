@@ -1,390 +1,423 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Azz CoursePath — Ghana University &amp; College Eligibility Checker</title>
-  <meta name="description" content="Check which Ghanaian university, technical university, and college programmes you qualify for with your WASSCE grades.">
-  <meta name="theme-color" content="#0B1F4D">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B1F4D" />
+  <meta name="description" content="Azz CoursePath by Azz Internet Hub — Check which Ghanaian university, technical university, and college programmes you qualify for with your WASSCE grades." />
+  <title>Azz CoursePath — WASSCE Programme Matcher</title>
+  <link rel="icon" href="logo.jpg" type="image/jpeg" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Ambient Studio Aura Glows -->
+  <div class="aura aura-top" aria-hidden="true"></div>
+  <div class="aura aura-mid" aria-hidden="true"></div>
 
-  <!-- HEADER -->
+  <!-- Sticky Frosted Glass Header -->
   <header class="site-header">
     <div class="container header-inner">
-      <button type="button" id="logoTrigger" class="brand-btn" aria-label="View Azz CoursePath logo">
-        <img src="logo.jpg" alt="Azz CoursePath logo" class="brand-logo" onerror="this.style.display='none'">
+      <div class="brand-group">
+        <button type="button" class="logo-trigger" id="logoBtn" aria-label="View Azz CoursePath logo">
+          <img src="logo.jpg" alt="Azz CoursePath Logo" class="brand-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+          <span class="logo-fallback" aria-hidden="true">AC</span>
+        </button>
         <div class="brand-text">
           <span class="brand-name">Azz CoursePath</span>
           <span class="brand-sub">by Azz Internet Hub</span>
         </div>
-      </button>
-
-      <div class="header-actions">
-        <button type="button" id="installPwaBtn" class="btn-outline-sm" hidden>Install App</button>
-        <button type="button" id="openAuthBtn" class="btn-gold-sm">Sign In</button>
       </div>
+
+      <nav class="header-actions" aria-label="Navigation">
+        <a href="#checker" class="nav-link hide-mobile">Check Grades</a>
+        <a href="#plans" class="nav-link hide-mobile">Plans</a>
+        <button type="button" class="btn btn-yellow btn-sm" id="authBtn">Sign In</button>
+      </nav>
     </div>
   </header>
 
   <main>
-    <!-- HERO -->
+    <!-- Hero Section with Studio Live Snapshot Card -->
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <span class="pill-badge">WASSCE 2026/2027 &bull; Sample Data Mode</span>
-          <h1>Discover every Ghanaian programme you <span>qualify for</span></h1>
-          <p class="hero-lead">Enter your 4 core subjects and 4 electives below. Instantly see your aggregate, Safe/Possible/Reach matches, and Almost-Qualified options.</p>
-          <div class="hero-ctas">
-            <a href="#checker" class="btn-primary shimmer">Check My Eligibility &rarr;</a>
-            <button type="button" id="loadDemoGradesBtn" class="btn-glass">Try Sample Grades</button>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Ghana WASSCE Eligibility Checker
           </div>
-          <p id="accountBadge" class="account-badge" hidden></p>
+          <h1>Know the exact <span class="text-accent">programmes</span> you qualify for in Ghana.</h1>
+          <p class="hero-lead">
+            Enter your 8 WASSCE subjects (4 core + 4 electives). See your aggregate and match count free — unlock the full list of programmes, cut-offs, and deadlines with Mobile Money or Card.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#checker" class="btn btn-yellow">Check My Grades Free →</a>
+            <a href="#plans" class="btn btn-outline-light">View Plans</a>
+          </div>
+          <div class="hero-trust">
+            <span>✓ All 11 Ghanaian Languages</span>
+            <span>✓ Free aggregate &amp; count</span>
+            <span>✓ Instant MoMo unlock</span>
+          </div>
         </div>
 
-        <div class="hero-card float-card">
-          <div class="hero-card-label">Live Aggregate Preview</div>
-          <div id="liveAggregateValue" class="hero-agg">--</div>
-          <p class="hero-card-note">Updates automatically as you select your WASSCE grades (3 Core + 3 Best Electives).</p>
-          <div class="mini-chips">
-            <span class="mini-chip safe">Safe</span>
-            <span class="mini-chip possible">Possible</span>
-            <span class="mini-chip reach">Reach</span>
+        <!-- Static Kid-Friendly Sample Visual Preview (No Free Test Bypass) -->
+        <div class="hero-card" aria-hidden="true">
+          <div class="glass-card preview-demo">
+            <div class="demo-header">
+              <span>How It Works (Preview)</span>
+              <span class="pill-yellow">SAMPLE</span>
+            </div>
+            <div class="demo-agg">
+              <div>
+                <div class="demo-label">Example Aggregate</div>
+                <div class="demo-value">12</div>
+              </div>
+              <div class="demo-badge-row">
+                <span class="status-chip chip-safe">Safe</span>
+                <span class="status-chip chip-possible">Possible</span>
+                <span class="status-chip chip-reach">Reach</span>
+              </div>
+            </div>
+            <div class="demo-steps">
+              <div class="demo-row">
+                <span><strong>1.</strong> Enter 8 WASSCE subjects</span>
+                <span class="status-chip chip-safe">Free</span>
+              </div>
+              <div class="demo-row">
+                <span><strong>2.</strong> View aggregate &amp; counts</span>
+                <span class="status-chip chip-possible">Free</span>
+              </div>
+              <div class="demo-row">
+                <span><strong>3.</strong> Unlock names &amp; cut-offs</span>
+                <span class="status-chip chip-lock">Paid</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CHECKER FORM -->
+    <!-- Checker Form -->
     <section id="checker" class="section">
       <div class="container">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2>Enter Your 8 WASSCE Subjects</h2>
-              <p class="muted">We automatically pick the best required subjects for each university programme — including all 11 WAEC Ghanaian Languages.</p>
+        <div class="section-head">
+          <div>
+            <h2>Enter Your 8 WASSCE Subjects</h2>
+            <p>All 4 core subjects + 4 electives (grouped by track, including all 11 WAEC Ghanaian Languages &amp; Arabic).</p>
+          </div>
+          <div class="live-agg-pill">
+            <span>Live Aggregate</span>
+            <strong id="liveAggValue">—</strong>
+          </div>
+        </div>
+
+        <form id="eligibilityForm" class="card form-card" novalidate>
+          <div class="field">
+            <label for="shsProgramme">SHS Programme</label>
+            <select id="shsProgramme" required>
+              <option value="">-- Select Your SHS Programme --</option>
+              <option value="General Science">General Science</option>
+              <option value="General Arts">General Arts</option>
+              <option value="Business">Business</option>
+              <option value="Home Economics">Home Economics</option>
+              <option value="Visual Arts">Visual Arts</option>
+              <option value="Agricultural Science">Agricultural Science</option>
+              <option value="Technical">Technical / Engineering</option>
+            </select>
+          </div>
+
+          <div class="form-group-title">4 Core Subjects</div>
+          <div class="grid-core">
+            <div class="field">
+              <label for="coreEnglish">English Language</label>
+              <select id="coreEnglish" required>
+                <option value="">Grade</option>
+                <option>A1</option><option>B2</option><option>B3</option>
+                <option>C4</option><option>C5</option><option>C6</option>
+                <option>D7</option><option>E8</option><option>F9</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="coreMath">Core Mathematics</label>
+              <select id="coreMath" required>
+                <option value="">Grade</option>
+                <option>A1</option><option>B2</option><option>B3</option>
+                <option>C4</option><option>C5</option><option>C6</option>
+                <option>D7</option><option>E8</option><option>F9</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="coreScience">Integrated Science</label>
+              <select id="coreScience" required>
+                <option value="">Grade</option>
+                <option>A1</option><option>B2</option><option>B3</option>
+                <option>C4</option><option>C5</option><option>C6</option>
+                <option>D7</option><option>E8</option><option>F9</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="coreSocial">Social Studies</label>
+              <select id="coreSocial" required>
+                <option value="">Grade</option>
+                <option>A1</option><option>B2</option><option>B3</option>
+                <option>C4</option><option>C5</option><option>C6</option>
+                <option>D7</option><option>E8</option><option>F9</option>
+              </select>
             </div>
           </div>
 
-          <form id="eligibilityForm">
-            <div class="grid-3">
-              <div class="field">
-                <label for="shsProgramme">SHS Programme</label>
-                <select id="shsProgramme">
-                  <option value="General Science">General Science</option>
-                  <option value="General Arts">General Arts</option>
-                  <option value="Business">Business</option>
-                  <option value="Home Economics">Home Economics</option>
-                  <option value="Visual Arts">Visual Arts</option>
-                  <option value="Agricultural Science">Agricultural Science</option>
-                  <option value="Technical">Technical</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="levelFilter">Level Filter (optional)</label>
-                <select id="levelFilter">
-                  <option value="">All Levels</option>
-                  <option value="Degree">Degree</option>
-                  <option value="HND">HND</option>
-                  <option value="Diploma">Diploma</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="routeFilter">Admission Route</label>
-                <select id="routeFilter">
-                  <option value="">All Routes</option>
-                  <option value="Regular">Regular</option>
-                  <option value="Fee-Paying">Fee-Paying</option>
-                </select>
-              </div>
+          <div class="form-group-title">4 Elective Subjects</div>
+          <div class="grid-electives">
+            <div class="el-row">
+              <select id="el1Subj" required aria-label="Elective 1 Subject"></select>
+              <select id="el1Grade" required aria-label="Elective 1 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select>
             </div>
-
-            <h3 class="sub-heading">Core Subjects (Required)</h3>
-            <div class="grid-4">
-              <div class="field">
-                <label for="coreEnglish">English Language</label>
-                <select id="coreEnglish" class="grade-select" required></select>
-              </div>
-              <div class="field">
-                <label for="coreMaths">Core Mathematics</label>
-                <select id="coreMaths" class="grade-select" required></select>
-              </div>
-              <div class="field">
-                <label for="coreScience">Integrated Science</label>
-                <select id="coreScience" class="grade-select" required></select>
-              </div>
-              <div class="field">
-                <label for="coreSocial">Social Studies</label>
-                <select id="coreSocial" class="grade-select" required></select>
-              </div>
+            <div class="el-row">
+              <select id="el2Subj" required aria-label="Elective 2 Subject"></select>
+              <select id="el2Grade" required aria-label="Elective 2 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select>
             </div>
-
-            <h3 class="sub-heading">Elective Subjects (Grouped by Category)</h3>
-            <div id="electiveList" class="elective-grid"></div>
-
-            <label class="consent-row">
-              <input type="checkbox" id="privacyConsent" required>
-              <span>I accept the Ghana Data Protection Act privacy notice to check and save my results.</span>
-            </label>
-
-            <div id="formError" class="alert-error" hidden></div>
-
-            <div class="form-actions">
-              <button type="submit" class="btn-primary shimmer">Check My Eligibility &rarr;</button>
+            <div class="el-row">
+              <select id="el3Subj" required aria-label="Elective 3 Subject"></select>
+              <select id="el3Grade" required aria-label="Elective 3 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select>
             </div>
-          </form>
-        </div>
+            <div class="el-row">
+              <select id="el4Subj" required aria-label="Elective 4 Subject"></select>
+              <select id="el4Grade" required aria-label="Elective 4 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select>
+            </div>
+          </div>
+
+          <div id="formError" class="status-banner error" hidden></div>
+          <button id="checkBtn" class="btn btn-yellow btn-block btn-lg" type="submit">
+            Check My Eligibility →
+          </button>
+        </form>
       </div>
     </section>
 
-    <!-- RESULTS -->
+    <!-- Results Summary (Strict Paywall) -->
     <section id="resultsSection" class="section" hidden>
       <div class="container">
-        <div class="panel results-panel">
-          <h2 id="previewHeadline">Your Results</h2>
-          <p id="previewSubtext" class="muted"></p>
-
-          <div class="stats-grid">
-            <div class="stat-box">
-              <span class="stat-label">Aggregate</span>
-              <span id="aggValue" class="stat-num">--</span>
-            </div>
-            <div class="stat-box safe">
-              <span class="stat-label">Safe</span>
-              <span id="safeCount" class="stat-num">0</span>
-            </div>
-            <div class="stat-box possible">
-              <span class="stat-label">Possible</span>
-              <span id="possibleCount" class="stat-num">0</span>
-            </div>
-            <div class="stat-box reach">
-              <span class="stat-label">Reach</span>
-              <span id="reachCount" class="stat-num">0</span>
-            </div>
-            <div class="stat-box almost">
-              <span class="stat-label">Almost</span>
-              <span id="almostCount" class="stat-num">0</span>
+        <div class="card results-card">
+          <div class="section-head tight">
+            <div>
+              <h2>Your Eligibility Summary</h2>
+              <p>Based on your 8 WASSCE subjects entered above.</p>
             </div>
           </div>
 
-          <button type="button" id="togglePhase2Breakdown" class="btn-secondary">Show Full Breakdown</button>
+          <div class="kpi-grid">
+            <div class="kpi-card"><span>Your Aggregate</span><strong id="resAggregate">—</strong></div>
+            <div class="kpi-card"><span>Qualified</span><strong id="resQualifiedCount">0</strong></div>
+            <div class="kpi-card"><span>Institutions</span><strong id="resInstitutionCount">0</strong></div>
+            <div class="kpi-card kpi-safe"><span>Safe</span><strong id="resSafeCount">0</strong></div>
+            <div class="kpi-card kpi-possible"><span>Possible</span><strong id="resPossibleCount">0</strong></div>
+            <div class="kpi-card kpi-reach"><span>Reach</span><strong id="resReachCount">0</strong></div>
+          </div>
 
-          <div id="breakdownContainer" hidden>
-            <h3 class="sub-heading">Qualified Programmes</h3>
-            <div id="qualifiedResultsList" class="results-list"></div>
+          <p class="almost-note">
+            Almost Qualified (close aggregate or 1 missing subject): <strong id="resAlmostCount">0</strong>
+          </p>
 
-            <div id="almostSection" hidden>
-              <h3 class="sub-heading">Almost Qualified</h3>
-              <div id="almostResultsList" class="results-list"></div>
+          <div id="paywallBanner" class="paywall-card">
+            <div class="paywall-icon" aria-hidden="true">🔒</div>
+            <div>
+              <h3>Full Programme Breakdown Is Locked</h3>
+              <p>Unlock every matching programme name, institution, cut-off aggregate, application deadline, and missing-subject tips by choosing a plan below.</p>
             </div>
+          </div>
+
+          <button id="togglePhase2Breakdown" class="btn btn-navy btn-block btn-lg" type="button">
+            Unlock Full Breakdown (Choose a Plan) ↓
+          </button>
+
+          <div id="breakdownContainer" class="breakdown-wrap" hidden>
+            <h3 class="breakdown-title">Qualified Programmes</h3>
+            <div id="qualifiedList" class="prog-list"></div>
+            <h3 class="breakdown-title">Almost Qualified</h3>
+            <div id="almostList" class="prog-list"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- PLANS -->
-    <section id="plans" class="section">
+    <!-- Plans Section -->
+    <section id="plans" class="section plans-section">
       <div class="container">
-        <h2 class="section-title">Choose a Plan</h2>
-        <p class="section-sub">Pay securely with Mobile Money or Card &mdash; powered by Paystack &bull; by Azz Internet Hub.</p>
-
-        <div class="plans-grid">
-          <div class="plan-card">
-            <h3>Basic</h3>
-            <div class="plan-price">GH₵6</div>
-            <p class="muted">1 full check &bull; Valid 1 day</p>
-            <button type="button" class="btn-secondary full-width plan-select-btn" data-plan="BASIC">Select Basic</button>
-          </div>
-          <div class="plan-card popular">
-            <span class="popular-tag">Most Popular</span>
-            <h3>Medium</h3>
-            <div class="plan-price">GH₵10</div>
-            <p class="muted">3 checks &bull; Cut-offs &amp; deadlines &bull; 3 SMS</p>
-            <button type="button" class="btn-primary full-width plan-select-btn" data-plan="MEDIUM">Select Medium</button>
-          </div>
-          <div class="plan-card">
-            <h3>Premium</h3>
-            <div class="plan-price">GH₵26</div>
-            <p class="muted">Unlimited checks &bull; 180 days &bull; 15 SMS reminders</p>
-            <button type="button" class="btn-secondary full-width plan-select-btn" data-plan="PREMIUM">Select Premium</button>
-          </div>
-          <div class="plan-card">
-            <h3>3 Years</h3>
-            <div class="plan-price">GH₵75</div>
-            <p class="muted">Valid for 3 application windows &bull; 40 SMS</p>
-            <button type="button" class="btn-secondary full-width plan-select-btn" data-plan="FOREVER_3Y">Select 3 Years</button>
-          </div>
+        <div class="section-head centered">
+          <h2>Choose a Plan</h2>
+          <p>Pay securely with Mobile Money or Card — powered by Paystack &middot; by Azz Internet Hub.</p>
         </div>
+
+        <div class="promo-bar card">
+          <label for="promoInput">Have a promo or referral code?</label>
+          <input id="promoInput" type="text" placeholder="Enter code (optional)" autocomplete="off" />
+        </div>
+
+        <div id="paymentStatus" class="status-banner" hidden></div>
+        <div id="plansGrid" class="plans-grid"></div>
       </div>
     </section>
   </main>
 
+  <!-- Footer -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p><strong>Azz CoursePath</strong> by Azz Internet Hub &mdash; Sample data only. Always verify official cut-offs with each institution.</p>
-      <button type="button" id="openReportBtn" class="btn-link">Report an error</button>
+      <div>
+        <strong>Azz CoursePath</strong> &middot; by Azz Internet Hub
+        <p class="footer-note">Built for Ghanaian WASSCE students &middot; Mobile-first &amp; light on data.</p>
+      </div>
+      <div class="footer-links">
+        <button id="openErrorModalBtn" class="link-btn light" type="button">Report an Issue</button>
+        <a href="admin.html" class="link-btn light">Admin Portal</a>
+      </div>
     </div>
   </footer>
 
-  <!-- SCROLLABLE AUTH MODAL (Sign In / Create Account / Password Recovery) -->
+  <!-- Auth & My Account Modal (Scrollable Mobile-First) -->
   <div id="authModal" class="modal-backdrop" hidden>
-    <div class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-      <button type="button" id="closeAuthModal" class="modal-close" aria-label="Close">&times;</button>
+    <div class="modal-card">
+      <button id="authModalClose" class="modal-close" type="button" aria-label="Close modal">&times;</button>
+      <div id="authStatus" class="status-banner" hidden></div>
 
-      <div id="authTabs" class="auth-tabs">
-        <button type="button" id="tabLogin" class="auth-tab active">Sign In</button>
-        <button type="button" id="tabSignup" class="auth-tab">Create Account</button>
+      <!-- Sign In Step 1 -->
+      <div id="viewSignIn" class="auth-view">
+        <h3>Welcome Back</h3>
+        <p class="modal-sub">Sign in with your email and password. We'll send a 6-digit 2FA code to keep your account safe.</p>
+        <form id="formSignIn" class="form-stack">
+          <div class="field">
+            <label for="signInEmail">Email Address</label>
+            <input id="signInEmail" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="signInPassword">Password</label>
+            <input id="signInPassword" type="password" placeholder="Enter password" required />
+          </div>
+          <button class="btn btn-navy btn-block" type="submit">Send 2FA Code</button>
+        </form>
+        <div class="auth-links">
+          <button class="link-btn" type="button" data-auth-nav="viewSignUp">Create Account</button>
+          <span>&middot;</span>
+          <button class="link-btn" type="button" data-auth-nav="viewForgot">Forgot Password?</button>
+        </div>
       </div>
 
-      <!-- SIGN IN -->
-      <form id="authLoginForm" class="auth-view">
-        <h3 id="authTitle">Welcome back</h3>
-        <p class="auth-sub">Enter your email and password, then verify with a 6-digit email code.</p>
+      <!-- Sign In Step 2 (2FA OTP) -->
+      <div id="viewSignInOtp" class="auth-view" hidden>
+        <h3>Enter 2FA Code</h3>
+        <p class="modal-sub">Check your email inbox (or Spam folder) for the 6-digit code.</p>
+        <form id="formSignInOtp" class="form-stack">
+          <input id="signInOtpInput" class="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required />
+          <button class="btn btn-yellow btn-block" type="submit">Verify &amp; Sign In</button>
+        </form>
+        <div class="auth-links">
+          <button class="link-btn" type="button" data-auth-nav="viewSignIn">← Back to Sign In</button>
+        </div>
+      </div>
 
-        <div id="loginStep1Fields">
+      <!-- Sign Up Step 1 -->
+      <div id="viewSignUp" class="auth-view" hidden>
+        <h3>Create Your Account</h3>
+        <p class="modal-sub">Save your WASSCE searches and access your paid breakdowns anytime.</p>
+        <form id="formSignUp" class="form-stack">
           <div class="field">
-            <label for="loginEmail">Email</label>
-            <input type="email" id="loginEmail" placeholder="you@gmail.com" required autocomplete="email">
-          </div>
-          <div class="field">
-            <label for="loginPassword">Password</label>
-            <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password">
-          </div>
-          <div class="auth-row">
-            <a href="#" id="switchToForgot" class="auth-link">Forgot password?</a>
-          </div>
-          <button type="button" id="loginStep1Btn" class="btn-primary full-width">Continue &amp; Send Code &rarr;</button>
-        </div>
-
-        <div id="loginStep2Fields" hidden>
-          <p class="auth-otp-note">We sent a 6-digit verification code to <strong id="loginOtpEmailDisplay"></strong>.</p>
-          <div class="field">
-            <label for="loginOtp">6-Digit Code</label>
-            <input type="text" id="loginOtp" inputmode="numeric" maxlength="6" placeholder="123456">
-          </div>
-          <button type="submit" class="btn-primary full-width">Verify &amp; Open My Account &rarr;</button>
-          <button type="button" id="loginBackBtn" class="btn-ghost full-width">Change email or resend</button>
-        </div>
-
-        <p class="auth-switch">Don't have an account? <a href="#" id="switchToSignup" class="auth-link">Create Account</a></p>
-      </form>
-
-      <!-- CREATE ACCOUNT -->
-      <form id="authSignupForm" class="auth-view" hidden>
-        <h3>Create account</h3>
-        <p class="auth-sub">Save your searches, grades, and subscriptions.</p>
-
-        <div class="field">
-          <label for="signupName">Full Name</label>
-          <input type="text" id="signupName" placeholder="Kwame Mensah" required>
-        </div>
-        <div class="field">
-          <label for="signupPhone">Phone Number</label>
-          <input type="tel" id="signupPhone" placeholder="024 123 4567" required>
-        </div>
-        <div class="field">
-          <label for="signupEmail">Email (for verification)</label>
-          <input type="email" id="signupEmail" placeholder="you@gmail.com" required autocomplete="email">
-        </div>
-        <div class="field">
-          <label for="signupDob">Date of Birth</label>
-          <input type="date" id="signupDob" required>
-        </div>
-        <div class="field">
-          <label for="signupPassword">Password (min 6 characters)</label>
-          <input type="password" id="signupPassword" minlength="6" placeholder="Create a password" required autocomplete="new-password">
-        </div>
-        <div class="field">
-          <label for="signupReferral">Referral Code (optional)</label>
-          <input type="text" id="signupReferral" placeholder="e.g. AZZ123">
-        </div>
-
-        <button type="button" id="sendSignupOtpBtn" class="btn-secondary full-width">Send 6-Digit Verification Code</button>
-
-        <div id="signupOtpWrap" hidden>
-          <div class="field">
-            <label for="signupOtp">6-Digit Email Verification Code</label>
-            <input type="text" id="signupOtp" inputmode="numeric" maxlength="6" placeholder="123456">
-          </div>
-          <button type="submit" class="btn-primary full-width">Verify &amp; Create Account &rarr;</button>
-        </div>
-
-        <p class="auth-switch">Already have an account? <a href="#" id="switchToLogin" class="auth-link">Sign In</a></p>
-      </form>
-
-      <!-- FORGOT PASSWORD -->
-      <form id="authForgotForm" class="auth-view" hidden>
-        <h3>Recover password</h3>
-        <p class="auth-sub">Enter your registered email to receive a 6-digit reset code.</p>
-
-        <div class="field">
-          <label for="forgotEmail">Registered Email</label>
-          <input type="email" id="forgotEmail" placeholder="you@gmail.com" required>
-        </div>
-        <button type="button" id="sendResetOtpBtn" class="btn-secondary full-width">Send Reset Code</button>
-
-        <div id="forgotStep2Wrap" hidden>
-          <div class="field">
-            <label for="forgotOtp">6-Digit Reset Code</label>
-            <input type="text" id="forgotOtp" inputmode="numeric" maxlength="6" placeholder="123456">
+            <label for="signUpName">Full Name</label>
+            <input id="signUpName" type="text" placeholder="Kwame Mensah" required />
           </div>
           <div class="field">
-            <label for="forgotNewPassword">New Password (min 6 characters)</label>
-            <input type="password" id="forgotNewPassword" minlength="6" placeholder="Enter new password">
+            <label for="signUpPhone">Phone Number</label>
+            <input id="signUpPhone" type="tel" placeholder="024XXXXXXX" required />
           </div>
-          <button type="submit" class="btn-primary full-width">Reset Password &rarr;</button>
+          <div class="field">
+            <label for="signUpEmail">Email Address</label>
+            <input id="signUpEmail" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="signUpDob">Date of Birth</label>
+            <input id="signUpDob" type="date" required />
+          </div>
+          <div class="field">
+            <label for="signUpPassword">Password (min 6 characters)</label>
+            <input id="signUpPassword" type="password" minlength="6" placeholder="Create a password" required />
+          </div>
+          <div class="field">
+            <label for="signUpReferral">Referral Code (optional)</label>
+            <input id="signUpReferral" type="text" placeholder="Optional code" />
+          </div>
+          <button class="btn btn-navy btn-block" type="submit">Create Account &amp; Send OTP</button>
+        </form>
+        <div class="auth-links">
+          <button class="link-btn" type="button" data-auth-nav="viewSignIn">Already have an account? Sign In</button>
         </div>
+      </div>
 
-        <p class="auth-switch"><a href="#" id="forgotBackToLogin" class="auth-link">&larr; Back to Sign In</a></p>
+      <!-- Sign Up Step 2 (OTP) -->
+      <div id="viewSignUpOtp" class="auth-view" hidden>
+        <h3>Verify Your Email</h3>
+        <p class="modal-sub">Enter the 6-digit code sent to your email to activate your account.</p>
+        <form id="formSignUpOtp" class="form-stack">
+          <input id="signUpOtpInput" class="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required />
+          <button class="btn btn-yellow btn-block" type="submit">Verify &amp; Activate</button>
+        </form>
+      </div>
+
+      <!-- Forgot Password Step 1 -->
+      <div id="viewForgot" class="auth-view" hidden>
+        <h3>Reset Password</h3>
+        <p class="modal-sub">Enter your account email to receive a 6-digit reset code.</p>
+        <form id="formForgot" class="form-stack">
+          <input id="forgotEmail" type="email" placeholder="you@example.com" required />
+          <button class="btn btn-navy btn-block" type="submit">Send Reset Code</button>
+        </form>
+        <div class="auth-links">
+          <button class="link-btn" type="button" data-auth-nav="viewSignIn">← Back to Sign In</button>
+        </div>
+      </div>
+
+      <!-- Forgot Password Step 2 -->
+      <div id="viewResetOtp" class="auth-view" hidden>
+        <h3>Set New Password</h3>
+        <form id="formResetOtp" class="form-stack">
+          <input id="resetOtpInput" class="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required />
+          <input id="resetNewPassword" type="password" minlength="6" placeholder="New password (min 6 chars)" required />
+          <button class="btn btn-yellow btn-block" type="submit">Update Password</button>
+        </form>
+      </div>
+
+      <!-- My Account -->
+      <div id="viewAccount" class="auth-view" hidden>
+        <h3 id="acctName">My Account</h3>
+        <p id="acctEmail" class="modal-sub"></p>
+        <h4 class="acct-head">Active Subscriptions</h4>
+        <div id="acctSubscriptions"></div>
+        <h4 class="acct-head">Saved Searches</h4>
+        <div id="acctSearches"></div>
+        <button id="logoutBtn" class="btn btn-navy btn-block" style="margin-top:16px" type="button">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Report Modal -->
+  <div id="errorModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <button id="errorModalClose" class="modal-close" type="button" aria-label="Close">&times;</button>
+      <h3>Report an Issue</h3>
+      <form id="errorForm" class="form-stack">
+        <input id="errorEmail" type="email" placeholder="Your email (optional)" />
+        <textarea id="errorMessage" rows="4" placeholder="Tell us what went wrong..." required></textarea>
+        <button class="btn btn-navy btn-block" type="submit">Submit Report</button>
       </form>
     </div>
   </div>
 
-  <!-- MY ACCOUNT MODAL -->
-  <div id="accountModal" class="modal-backdrop" hidden>
-    <div class="modal-card auth-card" role="dialog" aria-modal="true">
-      <button type="button" id="closeAccountModal" class="modal-close" aria-label="Close">&times;</button>
-      <h3 id="acctName">My Account</h3>
-      <p id="acctMeta" class="auth-sub"></p>
-
-      <h4>Active Subscriptions</h4>
-      <div id="acctSubscriptions" class="acct-list"></div>
-
-      <h4>My Saved Searches</h4>
-      <div id="acctSearches" class="acct-list"></div>
-
-      <button type="button" id="logoutBtn" class="btn-ghost full-width">Sign Out</button>
-    </div>
-  </div>
-
-  <!-- LOGO LIGHTBOX MODAL -->
-  <div id="logoModal" class="modal-backdrop" hidden>
-    <div class="modal-card logo-lightbox">
-      <button type="button" id="closeLogoModal" class="modal-close" aria-label="Close">&times;</button>
-      <img src="logo.jpg" alt="Azz CoursePath full logo" class="logo-full">
-    </div>
-  </div>
-
-  <!-- ERROR REPORT MODAL -->
-  <div id="reportModal" class="modal-backdrop" hidden>
-    <div class="modal-card auth-card">
-      <button type="button" id="closeReportModal" class="modal-close" aria-label="Close">&times;</button>
-      <h3>Report an Error</h3>
-      <p class="auth-sub">Spot an outdated cut-off or requirement? Let us know.</p>
-      <form id="reportForm">
-        <div class="field">
-          <label for="reportMsg">Details</label>
-          <textarea id="reportMsg" rows="4" placeholder="Institution, programme, and what should be updated..." required></textarea>
-        </div>
-        <button type="submit" class="btn-primary full-width">Send Report</button>
-      </form>
-      <p id="reportStatus" class="auth-otp-note" hidden></p>
+  <!-- Logo Lightbox -->
+  <div id="logoLightbox" class="modal-backdrop" hidden>
+    <div class="lightbox-inner">
+      <button id="logoLightboxClose" class="modal-close" type="button" aria-label="Close">&times;</button>
+      <img src="logo.jpg" alt="Azz CoursePath Logo" />
     </div>
   </div>
 
   <div id="toast" class="toast" hidden></div>
-
   <script src="app.js"></script>
 </body>
 </html>
