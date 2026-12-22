@@ -469,3 +469,127 @@ input:focus, select:focus, textarea:focus {
   .promo-bar { flex-direction: column; align-items: stretch; gap: 0.5rem; }
   .card { padding: 1.15rem; }
 }
+
+/* ============================================================
+ * MODERN MOTION & POLISH UPGRADE (Append to bottom of style.css)
+ * ============================================================ */
+
+/* Gentle floating ambient aura glows */
+@keyframes auraDriftTop {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-24px, 28px) scale(1.08); }
+}
+@keyframes auraDriftMid {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(26px, -20px) scale(1.06); }
+}
+.aura-top { animation: auraDriftTop 14s ease-in-out infinite; }
+.aura-mid { animation: auraDriftMid 18s ease-in-out infinite; }
+
+/* Smooth fade-up entrance for hero, sections & cards */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-copy { animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-card { animation: fadeUp 0.75s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.card {
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.25s ease,
+              border-color 0.25s ease;
+}
+
+/* Soft floating hover on plan, KPI & programme cards */
+.plan-card:hover,
+.kpi-card:hover,
+.prog-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 48px rgba(11, 31, 77, 0.12);
+}
+.plan-card.popular {
+  box-shadow: 0 20px 48px rgba(234, 179, 8, 0.22);
+}
+.plan-card.popular:hover {
+  box-shadow: 0 26px 56px rgba(234, 179, 8, 0.32);
+}
+
+/* Subtle glass shimmer on primary yellow buttons */
+.btn-yellow {
+  position: relative;
+  overflow: hidden;
+}
+.btn-yellow::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+.btn-yellow:hover:not(:disabled)::after {
+  left: 140%;
+}
+
+/* Smooth glass card glow in hero */
+.glass-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.34);
+}
+.demo-row {
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.demo-row:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateX(4px);
+}
+
+/* Pulsing eyebrow dot */
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65); }
+  50% { box-shadow: 0 0 0 7px rgba(250, 204, 21, 0); }
+}
+.eyebrow-dot {
+  animation: pulseDot 2.2s ease-out infinite;
+}
+
+/* Live Aggregate pill highlight */
+.live-agg-pill {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.live-agg-pill:hover {
+  transform: scale(1.03);
+}
+
+/* Smooth modal pop-in */
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.95) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-card:not([hidden]) {
+  animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth toast slide-up */
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.toast:not([hidden]) {
+  animation: toastIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Respect accessibility motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
