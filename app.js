@@ -299,6 +299,7 @@ function renderResults(res) {
   banner.hidden = true;
   toggleBtn.textContent = 'Hide Full Breakdown ↑';
   box.hidden = false;
+  if (res.pdfEmailed) showToast('Your full PDF report has been emailed to you!');
 
   qualList.innerHTML = (res.qualified || []).length === 0
     ? '<p class="muted">No matching programmes found for these grades.</p>'
