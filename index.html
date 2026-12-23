@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B1F4D" />
-  <meta name="description" content="Azz CoursePath by Azz Internet Hub — Check which Ghanaian university, technical university, and college programmes you qualify for with your WASSCE grades." />
-  <title>Azz CoursePath — WASSCE Programme Matcher</title>
+  <meta name="description" content="CoursePath by Azz Internet Hub — Check which Ghanaian university, technical university, and college programmes you qualify for with your WASSCE grades." />
+  <title>CoursePath — WASSCE Programme Matcher</title>
   <link rel="icon" href="logo.jpg" type="image/jpeg" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -16,12 +16,12 @@
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand-group">
-        <button type="button" class="logo-trigger" id="logoBtn" aria-label="View Azz CoursePath logo">
-          <img src="logo.jpg" alt="Azz CoursePath Logo" class="brand-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
-          <span class="logo-fallback" aria-hidden="true">AC</span>
+        <button type="button" class="logo-trigger" id="logoBtn" aria-label="View CoursePath logo">
+          <img src="logo.jpg" alt="CoursePath Logo" class="brand-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+          <span class="logo-fallback" aria-hidden="true">CP</span>
         </button>
         <div class="brand-text">
-          <span class="brand-name">Azz CoursePath</span>
+          <span class="brand-name">CoursePath</span>
           <span class="brand-sub">by Azz Internet Hub</span>
         </div>
       </div>
@@ -44,7 +44,7 @@
           </div>
           <h1>Know the exact <span class="text-accent">programmes</span> you qualify for in Ghana.</h1>
           <p class="hero-lead">
-            Enter your 8 WASSCE subjects (4 core + 4 electives). Masters, PhD &amp; Top-Up courses are automatically filtered out. Unlock full programme names, matched electives, cut-offs, and a <strong>free PDF email on plans from GH₵10 upwards</strong>.
+            Enter your 8 WASSCE subjects (4 core + 4 electives). Masters, PhD &amp; Top-Up courses are automatically filtered out. Unlock school-grouped results, matched electives, cut-offs, and a <strong>free PDF email on plans from GH₵10 upwards</strong>.
           </p>
           <div class="hero-cta-row">
             <a href="#checker" class="btn btn-yellow">Check My Grades Free →</a>
@@ -75,18 +75,9 @@
               </div>
             </div>
             <div class="demo-steps">
-              <div class="demo-row">
-                <span><strong>1.</strong> Enter 8 WASSCE subjects</span>
-                <span class="status-chip chip-safe">Free</span>
-              </div>
-              <div class="demo-row">
-                <span><strong>2.</strong> View aggregate &amp; counts</span>
-                <span class="status-chip chip-possible">Free</span>
-              </div>
-              <div class="demo-row">
-                <span><strong>3.</strong> Unlock list &amp; matched electives</span>
-                <span class="status-chip chip-lock">Paid</span>
-              </div>
+              <div class="demo-row"><span><strong>1.</strong> Enter 8 WASSCE subjects</span><span class="status-chip chip-safe">Free</span></div>
+              <div class="demo-row"><span><strong>2.</strong> View aggregate &amp; counts</span><span class="status-chip chip-possible">Free</span></div>
+              <div class="demo-row"><span><strong>3.</strong> Unlock schools &amp; electives</span><span class="status-chip chip-lock">Paid</span></div>
             </div>
           </div>
         </div>
@@ -100,10 +91,7 @@
             <h2>Enter Your 8 WASSCE Subjects</h2>
             <p>Choose your SHS programme &amp; entry category — Masters, PhD &amp; Top-Up programmes are automatically excluded.</p>
           </div>
-          <div class="live-agg-pill">
-            <span>Live Aggregate</span>
-            <strong id="liveAggValue">—</strong>
-          </div>
+          <div class="live-agg-pill"><span>Live Aggregate</span><strong id="liveAggValue">—</strong></div>
         </div>
 
         <form id="eligibilityForm" class="card form-card" novalidate>
@@ -137,68 +125,22 @@
 
           <div class="form-group-title">4 Core Subjects</div>
           <div class="grid-core">
-            <div class="field">
-              <label for="coreEnglish">English Language</label>
-              <select id="coreEnglish" required>
-                <option value="">Grade</option>
-                <option>A1</option><option>B2</option><option>B3</option>
-                <option>C4</option><option>C5</option><option>C6</option>
-                <option>D7</option><option>E8</option><option>F9</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="coreMath">Core Mathematics</label>
-              <select id="coreMath" required>
-                <option value="">Grade</option>
-                <option>A1</option><option>B2</option><option>B3</option>
-                <option>C4</option><option>C5</option><option>C6</option>
-                <option>D7</option><option>E8</option><option>F9</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="coreScience">Integrated Science</label>
-              <select id="coreScience" required>
-                <option value="">Grade</option>
-                <option>A1</option><option>B2</option><option>B3</option>
-                <option>C4</option><option>C5</option><option>C6</option>
-                <option>D7</option><option>E8</option><option>F9</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="coreSocial">Social Studies</label>
-              <select id="coreSocial" required>
-                <option value="">Grade</option>
-                <option>A1</option><option>B2</option><option>B3</option>
-                <option>C4</option><option>C5</option><option>C6</option>
-                <option>D7</option><option>E8</option><option>F9</option>
-              </select>
-            </div>
+            <div class="field"><label for="coreEnglish">English Language</label><select id="coreEnglish" required><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select></div>
+            <div class="field"><label for="coreMath">Core Mathematics</label><select id="coreMath" required><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select></div>
+            <div class="field"><label for="coreScience">Integrated Science</label><select id="coreScience" required><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select></div>
+            <div class="field"><label for="coreSocial">Social Studies</label><select id="coreSocial" required><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select></div>
           </div>
 
           <div class="form-group-title">4 Elective Subjects</div>
           <div class="grid-electives">
-            <div class="el-row">
-              <select id="el1Subj" required aria-label="Elective 1 Subject"></select>
-              <select id="el1Grade" required aria-label="Elective 1 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select>
-            </div>
-            <div class="el-row">
-              <select id="el2Subj" required aria-label="Elective 2 Subject"></select>
-              <select id="el2Grade" required aria-label="Elective 2 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select>
-            </div>
-            <div class="el-row">
-              <select id="el3Subj" required aria-label="Elective 3 Subject"></select>
-              <select id="el3Grade" required aria-label="Elective 3 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select>
-            </div>
-            <div class="el-row">
-              <select id="el4Subj" required aria-label="Elective 4 Subject"></select>
-              <select id="el4Grade" required aria-label="Elective 4 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select>
-            </div>
+            <div class="el-row"><select id="el1Subj" required aria-label="Elective 1 Subject"></select><select id="el1Grade" required aria-label="Elective 1 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select></div>
+            <div class="el-row"><select id="el2Subj" required aria-label="Elective 2 Subject"></select><select id="el2Grade" required aria-label="Elective 2 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select></div>
+            <div class="el-row"><select id="el3Subj" required aria-label="Elective 3 Subject"></select><select id="el3Grade" required aria-label="Elective 3 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select></div>
+            <div class="el-row"><select id="el4Subj" required aria-label="Elective 4 Subject"></select><select id="el4Grade" required aria-label="Elective 4 Grade"><option value="">Grade</option><option>A1</option><option>B2</option><option>B3</option><option>C4</option><option>C5</option><option>C6</option><option>D7</option><option>E8</option><option>F9</option></select></div>
           </div>
 
           <div id="formError" class="status-banner error" hidden></div>
-          <button id="checkBtn" class="btn btn-yellow btn-block btn-lg" type="submit">
-            Check My Eligibility →
-          </button>
+          <button id="checkBtn" class="btn btn-yellow btn-block btn-lg" type="submit">Check My Eligibility →</button>
         </form>
       </div>
     </section>
@@ -216,21 +158,19 @@
           <div class="kpi-grid">
             <div class="kpi-card"><span>Your Aggregate</span><strong id="resAggregate">—</strong></div>
             <div class="kpi-card"><span>Qualified</span><strong id="resQualifiedCount">0</strong></div>
-            <div class="kpi-card"><span>Institutions</span><strong id="resInstitutionCount">0</strong></div>
+            <div class="kpi-card"><span>Schools</span><strong id="resInstitutionCount">0</strong></div>
             <div class="kpi-card kpi-safe"><span>Safe</span><strong id="resSafeCount">0</strong></div>
             <div class="kpi-card kpi-possible"><span>Possible</span><strong id="resPossibleCount">0</strong></div>
             <div class="kpi-card kpi-reach"><span>Reach</span><strong id="resReachCount">0</strong></div>
           </div>
 
-          <p class="almost-note">
-            Almost Qualified (close aggregate or 1 missing subject): <strong id="resAlmostCount">0</strong>
-          </p>
+          <p class="almost-note">Almost Qualified (close aggregate or 1 missing subject): <strong id="resAlmostCount">0</strong></p>
 
           <div id="paywallBanner" class="paywall-card">
             <div class="paywall-icon" aria-hidden="true">🔒</div>
             <div>
               <h3>Full Programme Breakdown Is Locked</h3>
-              <p>Choose a plan below to unlock programme names, institutions, matched electives, cut-offs, and deadlines. Plans from <strong>GH₵10 upwards include a free automatic PDF emailed to you</strong>.</p>
+              <p>Choose a plan below to unlock school-grouped results, matched electives, cut-offs, and deadlines. Plans from <strong>GH₵10 upwards include a free automatic PDF emailed to you</strong>.</p>
             </div>
           </div>
 
@@ -242,15 +182,13 @@
             </div>
           </div>
 
-          <button id="togglePhase2Breakdown" class="btn btn-navy btn-block btn-lg" type="button">
-            Unlock Full Breakdown (Choose a Plan) ↓
-          </button>
+          <button id="togglePhase2Breakdown" class="btn btn-navy btn-block btn-lg" type="button">Unlock Full Breakdown (Choose a Plan) ↓</button>
 
           <div id="breakdownContainer" class="breakdown-wrap" hidden>
             <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
               <button id="printResultsBtn" class="btn btn-yellow btn-sm" type="button">🖨 Print / Save PDF</button>
             </div>
-            <h3 class="breakdown-title">Qualified Programmes (Grouped by Entry Category)</h3>
+            <h3 class="breakdown-title">Qualified Programmes (Grouped by School)</h3>
             <div id="qualifiedList" class="prog-list"></div>
             <h3 class="breakdown-title">Almost Qualified</h3>
             <div id="almostList" class="prog-list"></div>
@@ -263,7 +201,7 @@
       <div class="container">
         <div class="section-head centered">
           <h2>Choose a Plan</h2>
-          <p>Pay securely with Mobile Money or Card — powered by Paystack &middot; <strong>Free automatic PDF report emailed on all plans from GH₵10 upwards.</strong></p>
+          <p>Pay securely with Mobile Money or Card &middot; <strong>Free automatic PDF report emailed on all plans from GH₵10 upwards.</strong></p>
         </div>
 
         <div class="promo-bar card">
@@ -280,17 +218,15 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong>Azz CoursePath</strong> &middot; by Azz Internet Hub
+        <strong>CoursePath</strong> &middot; by Azz Internet Hub
         <p class="footer-note">Built for Ghanaian WASSCE students &middot; Mobile-first &amp; light on data.</p>
       </div>
       <div class="footer-links">
         <button id="openErrorModalBtn" class="link-btn light" type="button">Report an Issue</button>
-        <a href="admin.html" class="link-btn light">Admin Portal</a>
       </div>
     </div>
   </footer>
 
-  <!-- Auth Modal -->
   <div id="authModal" class="modal-backdrop" hidden>
     <div class="modal-card">
       <button id="authModalClose" class="modal-close" type="button" aria-label="Close modal">&times;</button>
@@ -375,7 +311,6 @@
     </div>
   </div>
 
-  <!-- Error Report Modal -->
   <div id="errorModal" class="modal-backdrop" hidden>
     <div class="modal-card">
       <button id="errorModalClose" class="modal-close" type="button" aria-label="Close">&times;</button>
@@ -388,11 +323,10 @@
     </div>
   </div>
 
-  <!-- Logo Lightbox -->
   <div id="logoLightbox" class="modal-backdrop" hidden>
     <div class="lightbox-inner">
       <button id="logoLightboxClose" class="modal-close" type="button" aria-label="Close">&times;</button>
-      <img src="logo.jpg" alt="Azz CoursePath Logo" />
+      <img src="logo.jpg" alt="CoursePath Logo" />
     </div>
   </div>
 
