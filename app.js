@@ -1,6 +1,6 @@
 /**
  * ============================================================
- * AZZ COURSEPATH — STUDENT FRONTEND (app.js)
+ * COURSEPATH — STUDENT FRONTEND (app.js)
  * by Azz Internet Hub
  * ============================================================
  */
@@ -44,22 +44,6 @@ const ELECTIVE_GROUPS = {
     'Technical Drawing', 'Building Construction', 'Woodwork', 'Metalwork',
     'Applied Electricity', 'Electronics', 'Auto Mechanics'
   ]
-};
-
-const CATEGORY_ORDER = [
-  'UNDERGRAD_REGULAR',
-  'UNDERGRAD_FEE_PAYING',
-  'UNDERGRAD_SANDWICH_WEEKEND',
-  'HND',
-  'DIPLOMA'
-];
-
-const CATEGORY_TITLES = {
-  UNDERGRAD_REGULAR: 'Undergraduate — Regular',
-  UNDERGRAD_FEE_PAYING: 'Undergraduate — Fee-Paying / Parallel',
-  UNDERGRAD_SANDWICH_WEEKEND: 'Sandwich / Weekend / Distance',
-  HND: 'HND (Higher National Diploma)',
-  DIPLOMA: 'Diploma / Certificate'
 };
 
 const state = {
@@ -131,12 +115,8 @@ function bindEvents() {
     if (state.token) loadAccount();
   });
   document.getElementById('authModalClose')?.addEventListener('click', closeAuthModal);
-  document.getElementById('authModal')?.addEventListener('click', e => {
-    if (e.target.id === 'authModal') closeAuthModal();
-  });
-  document.querySelectorAll('[data-auth-nav]').forEach(btn => {
-    btn.addEventListener('click', () => showAuthView(btn.getAttribute('data-auth-nav')));
-  });
+  document.getElementById('authModal')?.addEventListener('click', e => { if (e.target.id === 'authModal') closeAuthModal(); });
+  document.querySelectorAll('[data-auth-nav]').forEach(btn => btn.addEventListener('click', () => showAuthView(btn.getAttribute('data-auth-nav'))));
 
   document.getElementById('formSignIn')?.addEventListener('submit', handleSignInStep1);
   document.getElementById('formSignInOtp')?.addEventListener('submit', handleSignInStep2);
@@ -146,12 +126,8 @@ function bindEvents() {
   document.getElementById('formResetOtp')?.addEventListener('submit', handleForgotStep2);
   document.getElementById('logoutBtn')?.addEventListener('click', handleLogout);
 
-  document.getElementById('openErrorModalBtn')?.addEventListener('click', () => {
-    document.getElementById('errorModal').hidden = false;
-  });
-  document.getElementById('errorModalClose')?.addEventListener('click', () => {
-    document.getElementById('errorModal').hidden = true;
-  });
+  document.getElementById('openErrorModalBtn')?.addEventListener('click', () => { document.getElementById('errorModal').hidden = false; });
+  document.getElementById('errorModalClose')?.addEventListener('click', () => { document.getElementById('errorModal').hidden = true; });
   document.getElementById('errorForm')?.addEventListener('submit', handleErrorReport);
 }
 
@@ -165,11 +141,7 @@ async function apiPost(payload) {
     body: JSON.stringify(payload)
   });
   const text = await resp.text();
-  try {
-    return JSON.parse(text);
-  } catch (err) {
-    throw new Error('Server returned an unexpected response.');
-  }
+  try { return JSON.parse(text); } catch (err) { throw new Error('Server returned an unexpected response.'); }
 }
 
 async function loadPublicData() {
@@ -177,17 +149,15 @@ async function loadPublicData() {
     const res = await apiPost({ action: 'getPublicData' });
     if (res.ok && Array.isArray(res.plans)) {
       state.plans = res.plans;
-      renderPlans(res.plans, res.paystackMode);
+      renderPlans(res.plans);
     }
-  } catch (err) {
-    console.warn(err);
-  }
+  } catch (err) { console.warn(err); }
 }
 
-function renderPlans(plans, mode) {
+function renderPlans(plans) {
   const grid = document.getElementById('plansGrid');
   if (!grid) return;
-  const modeNote = mode === 'test' ? '<p class="mode-badge">Paystack Test Mode Active</p>' : '';
+  // Never show Paystack mode on the public website
   grid.innerHTML = plans.map(p => {
     const price = Number(p.price_ghs || 0);
     const pdfBadge = price >= 10
@@ -201,13 +171,12 @@ function renderPlans(plans, mode) {
         <p class="plan-desc">${escapeHtml(p.description)}</p>
         ${pdfBadge}
         ${p.terms ? `<p class="plan-terms">${escapeHtml(p.terms)}</p>` : ''}
-        <button class="btn ${p.popular ? 'btn-yellow' : 'btn-navy'} btn-block select-plan-btn"
-                data-plan="${escapeHtml(p.plan_code)}">
+        <button class="btn ${p.popular ? 'btn-yellow' : 'btn-navy'} btn-block select-plan-btn" data-plan="${escapeHtml(p.plan_code)}">
           Select ${escapeHtml(p.name)}
         </button>
       </article>
     `;
-  }).join('') + modeNote;
+  }).join('');
 
   grid.querySelectorAll('.select-plan-btn').forEach(btn => {
     btn.addEventListener('click', () => startCheckout(btn.getAttribute('data-plan'), btn));
@@ -224,7 +193,6 @@ function updateLiveAggregate() {
     GRADE_POINTS[val('el3Grade')] || 0,
     GRADE_POINTS[val('el4Grade')] || 0
   ].filter(Boolean).sort((a, b) => a - b);
-
   const out = document.getElementById('liveAggValue');
   if (!out) return;
   out.textContent = (eng && math && sci && els.length >= 3)
@@ -238,11 +206,7 @@ async function handleEligibilitySubmit(e) {
   errBox.hidden = true;
 
   const shsProgramme = val('shsProgramme');
-  if (!shsProgramme) {
-    errBox.textContent = 'Please select your SHS Programme.';
-    errBox.hidden = false;
-    return;
-  }
+  if (!shsProgramme) { errBox.textContent = 'Please select your SHS Programme.'; errBox.hidden = false; return; }
 
   const core = {
     'English Language': val('coreEnglish'),
@@ -250,40 +214,21 @@ async function handleEligibilitySubmit(e) {
     'Integrated Science': val('coreScience'),
     'Social Studies': val('coreSocial')
   };
-  if (Object.values(core).some(v => !v)) {
-    errBox.textContent = 'Please select grades for all 4 core subjects.';
-    errBox.hidden = false;
-    return;
-  }
+  if (Object.values(core).some(v => !v)) { errBox.textContent = 'Please select grades for all 4 core subjects.'; errBox.hidden = false; return; }
 
   const electives = [];
   for (let i = 1; i <= 4; i++) {
     const subj = val(`el${i}Subj`);
     const grade = val(`el${i}Grade`);
-    if (!subj || !grade) {
-      errBox.textContent = `Please select both subject and grade for Elective ${i}.`;
-      errBox.hidden = false;
-      return;
-    }
+    if (!subj || !grade) { errBox.textContent = `Please select both subject and grade for Elective ${i}.`; errBox.hidden = false; return; }
     electives.push({ subject: subj, grade });
   }
-  if (new Set(electives.map(x => x.subject)).size < 4) {
-    errBox.textContent = 'Please choose 4 different elective subjects.';
-    errBox.hidden = false;
-    return;
-  }
+  if (new Set(electives.map(x => x.subject)).size < 4) { errBox.textContent = 'Please choose 4 different elective subjects.'; errBox.hidden = false; return; }
 
   const btn = document.getElementById('checkBtn');
   setBtnLoading(btn, true, 'Checking...');
   try {
-    const res = await apiPost({
-      action: 'checkEligibility',
-      token: state.token || '',
-      shsProgramme,
-      entryTrack: val('entryTrack') || 'ALL_WASSCE',
-      core,
-      electives
-    });
+    const res = await apiPost({ action: 'checkEligibility', token: state.token || '', shsProgramme, entryTrack: val('entryTrack') || 'ALL_WASSCE', core, electives });
     if (!res.ok) throw new Error(res.error || 'Could not check eligibility.');
     state.lastResult = res;
     renderResults(res);
@@ -291,9 +236,7 @@ async function handleEligibilitySubmit(e) {
   } catch (err) {
     errBox.textContent = err.message || 'Could not reach server. Please try again.';
     errBox.hidden = false;
-  } finally {
-    setBtnLoading(btn, false);
-  }
+  } finally { setBtnLoading(btn, false); }
 }
 
 function renderResults(res) {
@@ -327,19 +270,27 @@ function renderResults(res) {
   basicWarn.hidden = Number(res.activePlanPrice || 0) >= 10;
   toggleBtn.textContent = 'Hide Full Breakdown ↑';
   box.hidden = false;
-  if (res.pdfEmailed) showToast('Your full grouped PDF report has been emailed to you!');
+  if (res.pdfEmailed) showToast('Your school-grouped PDF report has been emailed to you!');
 
+  // GROUP BY SCHOOL with bold institution headings
   const allQual = res.qualified || [];
   if (!allQual.length) {
     qualList.innerHTML = '<p class="muted">No matching WASSCE programmes found for this filter.</p>';
   } else {
-    qualList.innerHTML = CATEGORY_ORDER.map(cat => {
-      const group = allQual.filter(p => (p.entry_category || 'UNDERGRAD_REGULAR') === cat);
-      if (!group.length) return '';
+    const schoolMap = {};
+    allQual.forEach(p => {
+      const school = String(p.institution_name || 'Other Institution').trim();
+      if (!schoolMap[school]) schoolMap[school] = [];
+      schoolMap[school].push(p);
+    });
+    const schoolNames = Object.keys(schoolMap).sort();
+
+    qualList.innerHTML = schoolNames.map(school => {
+      const group = schoolMap[school];
       return `
-        <div style="grid-column:1 / -1;margin-top:8px;">
-          <h4 style="margin:6px 0 8px;color:#0b1f4d;font-size:0.98rem;border-bottom:2px solid #facc15;padding-bottom:4px;">
-            ${escapeHtml(CATEGORY_TITLES[cat] || cat)} (${group.length})
+        <div style="grid-column:1 / -1;margin-top:12px;">
+          <h4 style="margin:6px 0 8px;color:#0b1f4d;font-size:1.08rem;font-weight:900;border-bottom:2.5px solid #facc15;padding-bottom:5px;">
+            ${escapeHtml(school)} <span style="font-weight:600;color:#526077;font-size:0.88rem;">(${group.length} ${group.length === 1 ? 'programme' : 'programmes'})</span>
           </h4>
         </div>
         ${group.map(p => `
@@ -348,7 +299,6 @@ function renderResults(res) {
               <strong>${escapeHtml(p.name)}</strong>
               <span class="tier-badge tier-${escapeHtml(p.tier.toLowerCase())}">${escapeHtml(p.tier)}</span>
             </div>
-            <div class="prog-meta">${escapeHtml(p.institution_name)}</div>
             <div class="prog-meta">${escapeHtml(p.entry_label || p.level)} &middot; Your agg: <strong>${res.aggregate}</strong> | Cut-off: <strong>${escapeHtml(p.cutoff_aggregate)}</strong></div>
             ${(p.matched_electives && p.matched_electives.length)
               ? `<div class="prog-meta" style="color:#065f46;font-weight:700;">Matched electives: ${escapeHtml(p.matched_electives.join(', '))}</div>`
@@ -365,49 +315,31 @@ function renderResults(res) {
     : res.almostQualified.map(p => `
       <div class="prog-card almost">
         <strong>${escapeHtml(p.name)}</strong>
-        <div class="prog-meta">${escapeHtml(p.institution_name)} &middot; ${escapeHtml(p.entry_label || '')} &middot; Cut-off: ${escapeHtml(p.cutoff_aggregate)}</div>
+        <div class="prog-meta"><strong>${escapeHtml(p.institution_name)}</strong> &middot; ${escapeHtml(p.entry_label || '')} &middot; Cut-off: ${escapeHtml(p.cutoff_aggregate)}</div>
         <div class="prog-meta missing">Missing: ${escapeHtml((p.missing || []).join(', '))}</div>
       </div>
     `).join('');
 }
 
 async function startCheckout(planCode, btn) {
-  if (!state.token) {
-    showToast('Please sign in or create an account first.');
-    openAuthModal('viewSignIn');
-    return;
-  }
+  if (!state.token) { showToast('Please sign in or create an account first.'); openAuthModal('viewSignIn'); return; }
   const statusEl = document.getElementById('paymentStatus');
   if (statusEl) statusEl.hidden = true;
-
   setBtnLoading(btn, true, 'Starting Paystack...');
   try {
-    const res = await apiPost({
-      action: 'initPayment',
-      token: state.token,
-      planCode,
-      promoCode: val('promoInput').trim(),
-      callbackUrl: window.location.origin + window.location.pathname
-    });
+    const res = await apiPost({ action: 'initPayment', token: state.token, planCode, promoCode: val('promoInput').trim(), callbackUrl: window.location.origin + window.location.pathname });
     if (!res.ok) throw new Error(res.error || 'Could not start payment.');
     window.location.href = res.authorization_url;
   } catch (err) {
     showToast(err.message || 'Payment failed.');
-    if (statusEl) {
-      statusEl.textContent = err.message;
-      statusEl.className = 'status-banner error';
-      statusEl.hidden = false;
-    }
-  } finally {
-    setBtnLoading(btn, false);
-  }
+    if (statusEl) { statusEl.textContent = err.message; statusEl.className = 'status-banner error'; statusEl.hidden = false; }
+  } finally { setBtnLoading(btn, false); }
 }
 
 async function checkPaystackReturn() {
   const params = new URLSearchParams(window.location.search);
   const ref = params.get('reference') || params.get('trxref');
   if (!ref) return;
-
   showToast('Confirming your Paystack payment...');
   try {
     const res = await apiPost({ action: 'verifyPayment', reference: ref });
@@ -415,124 +347,20 @@ async function checkPaystackReturn() {
     showToast('Payment confirmed! Your full breakdown is now unlocked.');
     window.history.replaceState({}, document.title, window.location.pathname);
     if (state.token) loadAccount();
-  } catch (err) {
-    showToast(err.message);
-  }
+  } catch (err) { showToast(err.message); }
 }
 
-function openAuthModal(viewId) {
-  document.getElementById('authModal').hidden = false;
-  showAuthView(viewId || 'viewSignIn');
-}
+function openAuthModal(viewId) { document.getElementById('authModal').hidden = false; showAuthView(viewId || 'viewSignIn'); }
 function closeAuthModal() { document.getElementById('authModal').hidden = true; }
-function showAuthView(viewId) {
-  setAuthStatus('', '');
-  document.querySelectorAll('.auth-view').forEach(v => (v.hidden = true));
-  const target = document.getElementById(viewId);
-  if (target) target.hidden = false;
-}
-function setAuthStatus(msg, type) {
-  const el = document.getElementById('authStatus');
-  if (!el) return;
-  if (!msg) { el.hidden = true; return; }
-  el.textContent = msg;
-  el.className = 'status-banner ' + (type || 'info');
-  el.hidden = false;
-}
+function showAuthView(viewId) { setAuthStatus('', ''); document.querySelectorAll('.auth-view').forEach(v => (v.hidden = true)); const t = document.getElementById(viewId); if (t) t.hidden = false; }
+function setAuthStatus(msg, type) { const el = document.getElementById('authStatus'); if (!el) return; if (!msg) { el.hidden = true; return; } el.textContent = msg; el.className = 'status-banner ' + (type || 'info'); el.hidden = false; }
 
-async function handleSignInStep1(e) {
-  e.preventDefault();
-  const btn = e.target.querySelector('button[type="submit"]');
-  setBtnLoading(btn, true, 'Sending OTP...');
-  try {
-    const email = val('signInEmail');
-    const res = await apiPost({ action: 'login', email, password: val('signInPassword') });
-    if (!res.ok) throw new Error(res.error);
-    state.pendingEmail = email;
-    showAuthView('viewSignInOtp');
-    setAuthStatus(res.message, 'success');
-  } catch (err) { setAuthStatus(err.message, 'error'); }
-  finally { setBtnLoading(btn, false); }
-}
-
-async function handleSignInStep2(e) {
-  e.preventDefault();
-  const btn = e.target.querySelector('button[type="submit"]');
-  setBtnLoading(btn, true, 'Verifying...');
-  try {
-    const res = await apiPost({ action: 'verifyLoginOtp', email: state.pendingEmail, otp: val('signInOtpInput') });
-    if (!res.ok) throw new Error(res.error);
-    saveAuthSession(res.token, res.user);
-    closeAuthModal();
-    showToast('Welcome back, ' + (res.user.full_name || 'Student') + '!');
-  } catch (err) { setAuthStatus(err.message, 'error'); }
-  finally { setBtnLoading(btn, false); }
-}
-
-async function handleSignUpStep1(e) {
-  e.preventDefault();
-  const btn = e.target.querySelector('button[type="submit"]');
-  setBtnLoading(btn, true, 'Creating Account...');
-  try {
-    const email = val('signUpEmail');
-    const res = await apiPost({
-      action: 'signup',
-      fullName: val('signUpName'),
-      phone: val('signUpPhone'),
-      email,
-      dob: val('signUpDob'),
-      password: val('signUpPassword'),
-      referralCode: val('signUpReferral')
-    });
-    if (!res.ok) throw new Error(res.error);
-    state.pendingEmail = email;
-    showAuthView('viewSignUpOtp');
-    setAuthStatus(res.message, 'success');
-  } catch (err) { setAuthStatus(err.message, 'error'); }
-  finally { setBtnLoading(btn, false); }
-}
-
-async function handleSignUpStep2(e) {
-  e.preventDefault();
-  const btn = e.target.querySelector('button[type="submit"]');
-  setBtnLoading(btn, true, 'Verifying...');
-  try {
-    const res = await apiPost({ action: 'verifySignupOtp', email: state.pendingEmail, otp: val('signUpOtpInput') });
-    if (!res.ok) throw new Error(res.error);
-    saveAuthSession(res.token, res.user);
-    closeAuthModal();
-    showToast('Account verified! Welcome to Azz CoursePath.');
-  } catch (err) { setAuthStatus(err.message, 'error'); }
-  finally { setBtnLoading(btn, false); }
-}
-
-async function handleForgotStep1(e) {
-  e.preventDefault();
-  const btn = e.target.querySelector('button[type="submit"]');
-  setBtnLoading(btn, true, 'Sending Code...');
-  try {
-    const email = val('forgotEmail');
-    const res = await apiPost({ action: 'forgotPassword', email });
-    if (!res.ok) throw new Error(res.error);
-    state.pendingEmail = email;
-    showAuthView('viewResetOtp');
-    setAuthStatus(res.message, 'success');
-  } catch (err) { setAuthStatus(err.message, 'error'); }
-  finally { setBtnLoading(btn, false); }
-}
-
-async function handleForgotStep2(e) {
-  e.preventDefault();
-  const btn = e.target.querySelector('button[type="submit"]');
-  setBtnLoading(btn, true, 'Updating...');
-  try {
-    const res = await apiPost({ action: 'resetPassword', email: state.pendingEmail, otp: val('resetOtpInput'), newPassword: val('resetNewPassword') });
-    if (!res.ok) throw new Error(res.error);
-    showAuthView('viewSignIn');
-    setAuthStatus(res.message, 'success');
-  } catch (err) { setAuthStatus(err.message, 'error'); }
-  finally { setBtnLoading(btn, false); }
-}
+async function handleSignInStep1(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Sending OTP...'); try { const email = val('signInEmail'); const res = await apiPost({ action: 'login', email, password: val('signInPassword') }); if (!res.ok) throw new Error(res.error); state.pendingEmail = email; showAuthView('viewSignInOtp'); setAuthStatus(res.message, 'success'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
+async function handleSignInStep2(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Verifying...'); try { const res = await apiPost({ action: 'verifyLoginOtp', email: state.pendingEmail, otp: val('signInOtpInput') }); if (!res.ok) throw new Error(res.error); saveAuthSession(res.token, res.user); closeAuthModal(); showToast('Welcome back, ' + (res.user.full_name || 'Student') + '!'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
+async function handleSignUpStep1(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Creating Account...'); try { const email = val('signUpEmail'); const res = await apiPost({ action: 'signup', fullName: val('signUpName'), phone: val('signUpPhone'), email, dob: val('signUpDob'), password: val('signUpPassword'), referralCode: val('signUpReferral') }); if (!res.ok) throw new Error(res.error); state.pendingEmail = email; showAuthView('viewSignUpOtp'); setAuthStatus(res.message, 'success'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
+async function handleSignUpStep2(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Verifying...'); try { const res = await apiPost({ action: 'verifySignupOtp', email: state.pendingEmail, otp: val('signUpOtpInput') }); if (!res.ok) throw new Error(res.error); saveAuthSession(res.token, res.user); closeAuthModal(); showToast('Account verified! Welcome to CoursePath.'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
+async function handleForgotStep1(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Sending Code...'); try { const email = val('forgotEmail'); const res = await apiPost({ action: 'forgotPassword', email }); if (!res.ok) throw new Error(res.error); state.pendingEmail = email; showAuthView('viewResetOtp'); setAuthStatus(res.message, 'success'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
+async function handleForgotStep2(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Updating...'); try { const res = await apiPost({ action: 'resetPassword', email: state.pendingEmail, otp: val('resetOtpInput'), newPassword: val('resetNewPassword') }); if (!res.ok) throw new Error(res.error); showAuthView('viewSignIn'); setAuthStatus(res.message, 'success'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
 
 async function loadAccount() {
   try {
@@ -540,42 +368,15 @@ async function loadAccount() {
     if (!res.ok) { clearAuthSession(); showAuthView('viewSignIn'); return; }
     setText('acctName', res.user.full_name || 'Student');
     setText('acctEmail', res.user.email || '');
-
-    document.getElementById('acctSubscriptions').innerHTML = (res.access || []).length === 0
-      ? '<p class="muted">No active paid plan yet.</p>'
-      : res.access.map(a => `<div class="mini-row"><strong>${escapeHtml(a.plan_code)} &middot; ${escapeHtml(a.status)}</strong><span>${Number(a.checks_used || 0)}/${Number(a.checks_limit || 1)} checks</span></div>`).join('');
-
-    document.getElementById('acctSearches').innerHTML = (res.searches || []).length === 0
-      ? '<p class="muted">No saved searches yet.</p>'
-      : res.searches.map(s => `<div class="mini-row"><span>Agg <strong>${escapeHtml(s.aggregate)}</strong> &middot; ${escapeHtml(s.qualified_count)} matches</span><span class="muted">${escapeHtml(String(s.created_at || '').slice(0, 10))}</span></div>`).join('');
+    document.getElementById('acctSubscriptions').innerHTML = (res.access || []).length === 0 ? '<p class="muted">No active paid plan yet.</p>' : res.access.map(a => `<div class="mini-row"><strong>${escapeHtml(a.plan_code)} &middot; ${escapeHtml(a.status)}</strong><span>${Number(a.checks_used || 0)}/${Number(a.checks_limit || 1)} checks</span></div>`).join('');
+    document.getElementById('acctSearches').innerHTML = (res.searches || []).length === 0 ? '<p class="muted">No saved searches yet.</p>' : res.searches.map(s => `<div class="mini-row"><span>Agg <strong>${escapeHtml(s.aggregate)}</strong> &middot; ${escapeHtml(s.qualified_count)} matches</span><span class="muted">${escapeHtml(String(s.created_at || '').slice(0, 10))}</span></div>`).join('');
   } catch (err) { setAuthStatus(err.message, 'error'); }
 }
 
-async function handleLogout() {
-  if (state.token) apiPost({ action: 'logout', token: state.token }).catch(() => {});
-  clearAuthSession();
-  closeAuthModal();
-  showToast('Signed out.');
-}
-
-function saveAuthSession(token, user) {
-  state.token = token;
-  state.user = user;
-  localStorage.setItem(TOKEN_KEY, token);
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
-  updateAuthButton();
-}
-function clearAuthSession() {
-  state.token = '';
-  state.user = null;
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-  updateAuthButton();
-}
-function updateAuthButton() {
-  const btn = document.getElementById('authBtn');
-  if (btn) btn.textContent = (state.user && state.user.full_name) ? state.user.full_name.split(' ')[0] : 'Sign In';
-}
+async function handleLogout() { if (state.token) apiPost({ action: 'logout', token: state.token }).catch(() => {}); clearAuthSession(); closeAuthModal(); showToast('Signed out.'); }
+function saveAuthSession(token, user) { state.token = token; state.user = user; localStorage.setItem(TOKEN_KEY, token); localStorage.setItem(USER_KEY, JSON.stringify(user)); updateAuthButton(); }
+function clearAuthSession() { state.token = ''; state.user = null; localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); updateAuthButton(); }
+function updateAuthButton() { const btn = document.getElementById('authBtn'); if (btn) btn.textContent = (state.user && state.user.full_name) ? state.user.full_name.split(' ')[0] : 'Sign In'; }
 
 async function handleErrorReport(e) {
   e.preventDefault();
@@ -584,9 +385,7 @@ async function handleErrorReport(e) {
   try {
     const res = await apiPost({ action: 'reportError', email: state.user ? state.user.email : val('errorEmail'), page: 'index.html', message: val('errorMessage') });
     if (!res.ok) throw new Error(res.error);
-    document.getElementById('errorModal').hidden = true;
-    e.target.reset();
-    showToast('Thank you! Your report has been received.');
+    document.getElementById('errorModal').hidden = true; e.target.reset(); showToast('Thank you! Your report has been received.');
   } catch (err) { showToast(err.message); }
   finally { setBtnLoading(btn, false); }
 }
@@ -595,23 +394,8 @@ function val(id) { const el = document.getElementById(id); return el ? el.value 
 function setText(id, text) { const el = document.getElementById(id); if (el) el.textContent = String(text ?? ''); }
 function setBtnLoading(btn, loading, label) {
   if (!btn) return;
-  if (loading) {
-    if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(label || 'Loading...')}`;
-  } else {
-    btn.disabled = false;
-    if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
-  }
+  if (loading) { if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(label || 'Loading...')}`; }
+  else { btn.disabled = false; if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml; }
 }
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  if (!t) return;
-  t.textContent = msg;
-  t.hidden = false;
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
-}
-function escapeHtml(str) {
-  return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+function showToast(msg) { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => { t.hidden = true; }, 4500); }
+function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
