@@ -2,722 +2,1614 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0B1F4D" />
-  <title>Azz CoursePath Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>CoursePath Admin Console — Azz Internet Hub</title>
+  <meta name="robots" content="noindex, nofollow" />
   <style>
     :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
       --navy-950: #06122c;
       --navy-900: #0b1f4d;
-      --yellow: #facc15;
-      --yellow-hover: #eab308;
-      --bg: #f4f7fd;
-      --white: #ffffff;
-      --text: #0f172a;
-      --muted: #526077;
-      --border: #dbe3f0;
-      --ok-bg: #dcfce7;
-      --ok-fg: #166534;
-      --err-bg: #fee2e2;
-      --err-fg: #991b1b;
-      --warn-bg: #fef9c3;
-      --warn-fg: #854d0e;
+      --navy-800: #132d6b;
+      --gold: #eab308;
+      --gold-bright: #facc15;
+      --gold-soft: #fefce8;
+      --gold-bd: #fde68a;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --green-bg: #ecfdf5;
+      --green-fg: #065f46;
+      --green-bd: #a7f3d0;
+      --red-bg: #fef2f2;
+      --red-fg: #991b1b;
+      --red-bd: #fecaca;
+      --blue-bg: #eff6ff;
+      --blue-fg: #1e40af;
+      --blue-bd: #bfdbfe;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 12px rgba(11, 31, 77, 0.05);
+      --shadow-lg: 0 24px 60px rgba(6, 18, 44, 0.28);
+      --sidebar-w: 248px;
     }
+
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    html, body { margin: 0; padding: 0; overflow-x: clip; }
+
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
+      font-size: 14px;
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Typography helpers */
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+
+    /* ============================================================
+     * LOGIN VIEW
+     * ============================================================ */
+    .login-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse 900px 500px at 80% 10%, rgba(250, 204, 21, 0.12), transparent 55%),
+        radial-gradient(ellipse 700px 500px at 15% 90%, rgba(29, 78, 216, 0.22), transparent 60%),
+        linear-gradient(155deg, #050d21 0%, #0b1f4d 65%, #0f2964 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 416px;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--navy-950);
+      color: var(--gold-bright);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+
+    .login-brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy-950);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .login-brand span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .security-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .security-note svg { flex-shrink: 0; margin-top: 1px; color: var(--navy-900); }
+
+    /* ============================================================
+     * APP SHELL (Executive Sidebar + Topbar)
+     * ============================================================ */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
       min-height: 100vh;
     }
 
-    /* Login Screen */
-    .login-shell {
-      min-height: 100vh;
+    .sidebar {
+      background: var(--navy-950);
+      color: rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sidebar-brand {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at 85% 15%, rgba(250, 204, 21, 0.2), transparent 36%),
-                  linear-gradient(145deg, var(--navy-950), var(--navy-900));
-    }
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--white);
-      border-radius: 22px;
-      padding: 28px 24px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
-    }
-    .login-card h1 { margin: 0 0 6px; font-size: 1.5rem; color: var(--navy-900); }
-    .login-card p { margin: 0 0 14px; font-size: 0.92rem; color: var(--muted); }
-    .gps-note {
-      background: var(--warn-bg);
-      color: var(--warn-fg);
-      border: 1px solid #fde047;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.86rem;
-      font-weight: 700;
+      gap: 11px;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       margin-bottom: 14px;
     }
 
-    /* Dashboard Topbar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(6, 18, 44, 0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--white);
-      padding: 12px 16px;
-      box-shadow: 0 6px 20px rgba(6, 18, 44, 0.22);
+    .sidebar-brand strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
     }
-    .topbar-inner {
-      max-width: 1180px;
-      margin: 0 auto;
+
+    .sidebar-brand small {
+      display: block;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      font-weight: 500;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.42);
+      padding: 10px 10px 6px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: rgba(226, 232, 240, 0.78);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 9px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.8; }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .nav-item.active svg { opacity: 1; color: var(--gold-bright); }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-pill {
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .admin-pill strong {
+      display: block;
+      font-size: 12px;
+      color: #fff;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .admin-pill span {
+      display: block;
+      font-size: 11px;
+      color: #86efac;
+    }
+
+    .main-area {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: var(--yellow); color: var(--navy-950);
-      font-weight: 900; display: grid; place-items: center;
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
     }
-    .brand h2 { margin: 0; font-size: 1.08rem; line-height: 1.15; }
-    .brand span { font-size: 0.76rem; color: rgba(255, 255, 255, 0.72); }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
 
-    /* KPIs */
+    .content {
+      padding: 24px 28px 48px;
+      max-width: 1240px;
+      width: 100%;
+    }
+
+    /* Mobile tab strip (hidden on desktop) */
+    .mobile-tabs {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 12px;
+      gap: 6px;
+    }
+
+    .mobile-tabs::-webkit-scrollbar { display: none; }
+
+    /* ============================================================
+     * CARDS & KPIs
+     * ============================================================ */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy-950);
+      letter-spacing: -0.03em;
+      margin-top: 6px;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-foot {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-xs);
       margin-bottom: 18px;
     }
-    .kpi {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-left: 5px solid var(--yellow);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(11, 31, 77, 0.06);
-    }
-    .kpi span { display: block; font-size: 0.84rem; font-weight: 700; color: var(--muted); }
-    .kpi strong { display: block; font-size: 2rem; font-weight: 900; color: var(--navy-900); margin-top: 4px; }
 
-    /* Tabs */
-    .tabs {
+    .card-head {
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
       margin-bottom: 16px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .tab-btn {
-      border: 1.5px solid var(--border);
-      background: var(--white);
-      color: var(--navy-900);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.9rem;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--navy-900);
-      color: var(--white);
-      border-color: var(--navy-900);
+      flex-wrap: wrap;
     }
 
-    /* Cards & Forms */
-    .card {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 14px 34px rgba(11, 31, 77, 0.06);
+    .card-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.015em;
     }
-    .card h3 { margin: 0 0 8px; font-size: 1.18rem; color: var(--navy-900); }
-    .muted { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
-    .stack { display: flex; flex-direction: column; gap: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--navy-900); margin-bottom: 4px; }
+
+    .card-head p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+     * FORMS & BUTTONS
+     * ============================================================ */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
     input, select, textarea {
       width: 100%;
       min-width: 0;
-      max-width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 11px;
-      font-size: 0.95rem;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
       font-family: inherit;
-      background: #fbfdff;
+      font-size: 13.5px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    input[type="date"] { -webkit-appearance: none; appearance: none; }
+
+    textarea { min-height: 110px; resize: vertical; }
+
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--navy-900);
-      box-shadow: 0 0 0 3px rgba(11, 31, 77, 0.12);
+      box-shadow: 0 0 0 3px rgba(11, 31, 77, 0.1);
     }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: 1 / -1; }
 
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      border: 0; border-radius: 12px; padding: 12px 16px;
-      font-size: 0.95rem; font-weight: 800; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
     }
-    .btn:disabled { opacity: 0.72; cursor: not-allowed; }
-    .btn-navy { background: var(--navy-900); color: var(--white); }
-    .btn-yellow { background: var(--yellow); color: var(--navy-950); }
-    .btn-danger { background: var(--err-bg); color: var(--err-fg); padding: 7px 12px; font-size: 0.82rem; border-radius: 9px; }
+
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--navy-900); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-950); }
+    .btn-gold { background: var(--gold-bright); color: var(--navy-950); font-weight: 700; }
+    .btn-gold:hover:not(:disabled) { background: var(--gold); }
+    .btn-secondary { background: var(--surface); color: var(--ink-secondary); border-color: var(--border-strong); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-subtle); color: var(--ink); }
+    .btn-danger { background: var(--red-bg); color: var(--red-fg); border-color: var(--red-bd); }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-ghost-dark { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 255, 255, 0.14); }
+    .btn-ghost-dark:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+    .btn-sm { min-height: 31px; padding: 4px 10px; font-size: 12px; }
     .btn-block { width: 100%; }
-    .btn-sm { padding: 8px 14px; font-size: 0.86rem; border-radius: 999px; }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
 
     .spinner {
-      width: 16px; height: 16px; border: 2.5px solid rgba(255, 255, 255, 0.35);
-      border-top-color: currentColor; border-radius: 50%;
-      animation: spin 0.65s linear infinite; display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      display: inline-block;
     }
-    .btn-yellow .spinner { border-color: rgba(6, 18, 44, 0.25); border-top-color: #06122c; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* ============================================================
+     * BANNERS & BADGES
+     * ============================================================ */
     .banner {
-      padding: 11px 14px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; margin-bottom: 14px;
-      background: #eff6ff; color: #1e40af;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      border: 1px solid var(--blue-bd);
+      background: var(--blue-bg);
+      color: var(--blue-fg);
     }
-    .banner.error { background: var(--err-bg); color: var(--err-fg); }
-    .banner.success { background: var(--ok-bg); color: var(--ok-fg); }
+    .banner.success { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-fg); }
+    .banner.error { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-fg); }
+    .banner.warn { background: var(--gold-soft); border-color: var(--gold-bd); color: #854d0e; }
 
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    th { background: var(--bg); color: var(--navy-900); font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
-    .badge-err { background: var(--err-bg); color: var(--err-fg); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-fg); border-color: var(--green-bd); }
+    .badge-red { background: var(--red-bg); color: var(--red-fg); border-color: var(--red-bd); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue-fg); border-color: var(--blue-bd); }
+    .badge-gold { background: var(--gold-soft); color: #854d0e; border-color: var(--gold-bd); }
+    .badge-slate { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
 
-    @media (max-width: 760px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-2 { grid-template-columns: 1fr; }
+    /* ============================================================
+     * TABLES
+     * ============================================================ */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: var(--surface);
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-secondary);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fafcff; }
+
+    /* Pricing cards */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .price-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .price-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .price-card-head h4 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy-950);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .toggle-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      min-height: 16px;
+      accent-color: var(--navy-900);
+      cursor: pointer;
+    }
+
+    /* Toolbar above tables */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .toolbar input { flex: 1; min-width: 200px; }
+    .toolbar select { width: auto; min-width: 170px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 200;
+      background: var(--navy-950);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(6, 18, 44, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      max-width: 90vw;
+    }
+
+    /* Upload dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      padding: 22px;
+      text-align: center;
+    }
+
+    /* ============================================================
+     * RESPONSIVE
+     * ============================================================ */
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-tabs { display: flex; }
+      .topbar { padding: 12px 16px; }
+      .content { padding: 16px 14px 42px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .form-grid, .form-grid-2, .pricing-grid { grid-template-columns: 1fr; }
+      .span-2 { grid-column: auto; }
+      .mobile-tabs .nav-item {
+        width: auto;
+        white-space: nowrap;
+        color: var(--ink-secondary);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        padding: 7px 12px;
+        font-size: 12.5px;
+      }
+      .mobile-tabs .nav-item.active {
+        background: var(--navy-900);
+        color: #fff;
+        border-color: var(--navy-900);
+      }
+      .mobile-tabs .nav-item.active svg { color: var(--gold-bright); }
+    }
+
+    @media (max-width: 768px) {
+      /* Prevent iOS Safari zoom shake */
+      input, select, textarea { font-size: 16px; min-height: 44px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Login View -->
-  <div id="loginView" class="login-shell">
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginShell" class="login-shell">
     <div class="login-card">
-      <h1>Azz CoursePath Admin</h1>
-      <p>Protected by Email OTP, Device ID &amp; mandatory GPS location.</p>
-      <div class="gps-note">Location permission is required — denying it blocks login.</div>
-      <div id="loginBanner" class="banner" hidden></div>
-
-      <form id="adminStep1" class="stack">
+      <div class="login-brand">
+        <div class="brand-mark">CP</div>
         <div>
-          <label for="adminEmail">Admin Email</label>
-          <input id="adminEmail" type="email" value="aazzinternethub@gmail.com" required />
+          <h1>CoursePath Admin</h1>
+          <span>Azz Internet Hub · Restricted Console</span>
         </div>
-        <button id="sendOtpBtn" class="btn btn-navy btn-block" type="submit">Allow Location &amp; Send OTP</button>
+      </div>
+
+      <div class="security-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div>Device verification and GPS location access are required for every admin sign-in and logged for audit review.</div>
+      </div>
+
+      <div id="loginBanner" class="banner error" hidden></div>
+
+      <form id="loginForm" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="field">
+          <label for="loginEmail">Admin Email</label>
+          <input id="loginEmail" type="email" autocomplete="username" placeholder="aazzinternethub@gmail.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter admin password" required />
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary btn-block" style="min-height:44px; margin-top:4px;">
+          Verify Location &amp; Sign In
+        </button>
       </form>
 
-      <form id="adminStep2" class="stack" hidden>
-        <div>
-          <label for="adminOtp">6-Digit OTP Code</label>
-          <input id="adminOtp" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required />
-        </div>
-        <button id="verifyOtpBtn" class="btn btn-yellow btn-block" type="submit">Verify &amp; Enter Portal</button>
-      </form>
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
+        <span>Device ID:</span>
+        <span id="deviceIdPreview" class="mono">—</span>
+      </div>
     </div>
   </div>
 
-  <!-- Portal View -->
-  <div id="portalView" hidden>
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <div class="brand-badge">AC</div>
-          <div>
-            <h2>Azz CoursePath Admin</h2>
-            <span id="adminUserEmail">Signed in</span>
-          </div>
+  <!-- ==================== MAIN ADMIN SHELL ==================== -->
+  <div id="appShell" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" style="width:36px; height:36px; font-size:13px;">CP</div>
+        <div>
+          <strong>CoursePath</strong>
+          <small>Admin Console</small>
         </div>
-        <button id="adminLogoutBtn" class="btn btn-yellow btn-sm" type="button">Sign Out</button>
-      </div>
-    </header>
-
-    <main class="container">
-      <div class="kpi-grid">
-        <div class="kpi"><span>Student Accounts</span><strong id="kpiUsers">0</strong></div>
-        <div class="kpi"><span>Saved Searches</span><strong id="kpiSearches">0</strong></div>
-        <div class="kpi"><span>Programmes</span><strong id="kpiProgs">0</strong></div>
-        <div class="kpi"><span>Login Logs</span><strong id="kpiLogs">0</strong></div>
       </div>
 
-      <div id="portalBanner" class="banner" hidden></div>
-
-      <nav class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="tabOverview">Overview &amp; Security</button>
-        <button class="tab-btn" data-tab="tabAi">AI PDF &amp; Bulk Import</button>
-        <button class="tab-btn" data-tab="tabProgrammes">Programmes</button>
-        <button class="tab-btn" data-tab="tabPayments">Payments</button>
-        <button class="tab-btn" data-tab="tabPromos">Promos &amp; Ambassadors</button>
+      <div class="nav-label">Workspace</div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button type="button" class="nav-item active" data-tab="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Overview &amp; Security
+        </button>
+        <button type="button" class="nav-item" data-tab="import">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+          AI PDF &amp; Import
+        </button>
+        <button type="button" class="nav-item" data-tab="programmes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Programmes
+        </button>
+        <button type="button" class="nav-item" data-tab="pricing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          Pricing &amp; Plans
+        </button>
+        <button type="button" class="nav-item" data-tab="payments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Payments
+        </button>
+        <button type="button" class="nav-item" data-tab="promos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
+          Promos &amp; Ambassadors
+        </button>
       </nav>
 
-      <!-- Overview -->
-      <section id="tabOverview" class="tab-pane">
-        <div class="card">
-          <h3>Recent Admin Security Logs</h3>
-          <p class="muted">Every login attempt records Device ID, GPS coordinates, and status.</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Time</th><th>Email</th><th>Status</th><th>Reason</th><th>GPS</th><th>Device ID</th></tr>
-              </thead>
-              <tbody id="logsTableBody"></tbody>
-            </table>
-          </div>
+      <div class="sidebar-footer">
+        <div class="admin-pill">
+          <strong id="sidebarAdminEmail">—</strong>
+          <span>● Authenticated Session</span>
         </div>
-      </section>
+        <button type="button" id="logoutBtn" class="btn btn-ghost-dark btn-block btn-sm">Sign Out</button>
+      </div>
+    </aside>
 
-      <!-- AI PDF & Bulk Text -->
-      <section id="tabAi" class="tab-pane" hidden>
-        <div class="card">
-          <h3>Upload Admission PDF (Gemini AI)</h3>
-          <p class="muted">Upload an official PDF brochure — Gemini extracts programmes &amp; cut-offs straight into your Google Sheet.</p>
-          <div class="stack">
-            <input id="pdfFileInput" type="file" accept="application/pdf" />
-            <button id="extractPdfBtn" class="btn btn-yellow btn-block" type="button">Extract &amp; Import PDF</button>
-          </div>
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Overview &amp; Security</h2>
+          <div class="topbar-sub" id="pageSub">CoursePath live operations and security audit</div>
         </div>
-
-        <div class="card">
-          <h3>Paste Bulk Text (AI Sort &amp; Extract)</h3>
-          <p class="muted">Paste any university cut-off list, programme table, or raw text here.</p>
-          <div class="stack">
-            <textarea id="bulkTextInput" rows="7" placeholder="Paste cut-off list or admission requirements..."></textarea>
-            <button id="extractTextBtn" class="btn btn-navy btn-block" type="button">Sort &amp; Import Bulk Text</button>
-          </div>
+        <div class="actions-row">
+          <button type="button" id="refreshBtn" class="btn btn-secondary btn-sm">Refresh</button>
+          <button type="button" id="mobileLogoutBtn" class="btn btn-secondary btn-sm" style="display:none;">Sign Out</button>
         </div>
-      </section>
+      </header>
 
-      <!-- Programmes -->
-      <section id="tabProgrammes" class="tab-pane" hidden>
-        <div class="card">
-          <h3>Add Programme Manually</h3>
-          <form id="manualProgForm" class="stack">
-            <div class="grid-2">
-              <div><label>Institution Name</label><input id="mpInst" required placeholder="e.g. KNUST" /></div>
-              <div><label>Programme Name</label><input id="mpName" required placeholder="e.g. BSc Computer Science" /></div>
-              <div>
-                <label>Level</label>
-                <select id="mpLevel">
-                  <option>Degree</option>
-                  <option>BTech</option>
-                  <option>HND</option>
-                  <option>Diploma</option>
-                  <option>Master</option>
-                  <option>PhD</option>
-                </select>
-              </div>
-              <div>
-                <label>Session / Entry Type</label>
-                <select id="mpSession">
-                  <option>Regular</option>
-                  <option>Fee-Paying</option>
-                  <option>Parallel</option>
-                  <option>Sandwich</option>
-                  <option>Weekend</option>
-                  <option>Distance</option>
-                  <option>Top-Up</option>
-                  <option>Postgraduate</option>
-                </select>
-              </div>
-              <div><label>Cut-off Aggregate</label><input id="mpCutoff" type="number" min="6" max="54" value="18" required /></div>
-              <div><label>Min Core Grade</label><select id="mpMinCore"><option>C6</option><option>C5</option><option>C4</option><option>B3</option><option>D7</option></select></div>
-              <div><label>Deadline</label><input id="mpDeadline" type="date" /></div>
-              <div><label>Tuition Note</label><input id="mpTuition" placeholder="e.g. GH₵2,800/yr" /></div>
+      <nav class="mobile-tabs" id="mobileTabs">
+        <button type="button" class="nav-item active" data-tab="overview">Overview</button>
+        <button type="button" class="nav-item" data-tab="import">AI PDF</button>
+        <button type="button" class="nav-item" data-tab="programmes">Programmes</button>
+        <button type="button" class="nav-item" data-tab="pricing">Pricing</button>
+        <button type="button" class="nav-item" data-tab="payments">Payments</button>
+        <button type="button" class="nav-item" data-tab="promos">Promos</button>
+      </nav>
+
+      <main class="content">
+        <div id="globalBanner" class="banner" hidden></div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">Student Accounts</div>
+              <div class="kpi-val" id="kpiUsers">—</div>
+              <div class="kpi-foot">Registered profiles</div>
             </div>
-            <div><label>SHS Tracks (comma-separated)</label><input id="mpTracks" placeholder="General Science, Business" /></div>
-            <div><label>Required Electives (comma-separated; use "Ghanaian Language" for any local language)</label><input id="mpElectives" placeholder="Elective Mathematics, Physics" /></div>
-            <button class="btn btn-yellow btn-block" type="submit">Save Programme</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h3>Saved Programmes</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Programme</th><th>Institution</th><th>Level</th><th>Session</th><th>Cut-off</th><th>Deadline</th><th>Action</th></tr>
-              </thead>
-              <tbody id="progsTableBody"></tbody>
-            </table>
+            <div class="kpi">
+              <div class="kpi-label">Saved Searches</div>
+              <div class="kpi-val" id="kpiSearches">—</div>
+              <div class="kpi-foot">WASSCE eligibility runs</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Programmes</div>
+              <div class="kpi-val" id="kpiProgs">—</div>
+              <div class="kpi-foot">Active catalogue rows</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Login Logs</div>
+              <div class="kpi-val" id="kpiLogs">—</div>
+              <div class="kpi-foot">GPS &amp; device audited</div>
+            </div>
           </div>
-        </div>
-      </section>
 
-      <!-- Payments -->
-      <section id="tabPayments" class="tab-pane" hidden>
-        <div class="card">
-          <h3>Paystack Transactions</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Reference</th><th>Email</th><th>Plan</th><th>Final (GH₵)</th><th>Status</th><th>Date</th></tr>
-              </thead>
-              <tbody id="txTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- Promos & Ambassadors -->
-      <section id="tabPromos" class="tab-pane" hidden>
-        <div class="grid-2">
           <div class="card">
-            <h3>Create Promo Code</h3>
-            <form id="promoForm" class="stack">
-              <input id="pmCode" placeholder="Code (e.g. WASSCE26)" required />
-              <input id="pmDiscount" type="number" step="0.5" placeholder="Discount (GH₵)" value="1" required />
-              <input id="pmMax" type="number" placeholder="Max uses" value="100" required />
-              <button class="btn btn-navy btn-block" type="submit">Save Promo Code</button>
+            <div class="card-head">
+              <div>
+                <h3>Recent Admin Login Activity</h3>
+                <p>Every login attempt including GPS coordinates and persistent device fingerprint.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Location (GPS)</th>
+                    <th>Device ID</th>
+                  </tr>
+                </thead>
+                <tbody id="logsBody">
+                  <tr><td colspan="5" class="muted">Loading activity...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: AI PDF & IMPORT -->
+        <section id="tab-import" class="tab-panel" hidden>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>AI PDF Prospectus Extractor</h3>
+                <p>Uploads to Gemini for structured extraction with automatic duplicate skipping across institution, programme, level, and session.</p>
+              </div>
+              <span class="badge badge-gold">Duplicate-Safe</span>
+            </div>
+
+            <div class="dropzone">
+              <div class="form-grid-2" style="text-align:left; max-width:680px; margin:0 auto 14px;">
+                <div class="field">
+                  <label for="pdfInstitution">Institution Name (optional hint)</label>
+                  <input id="pdfInstitution" type="text" placeholder="e.g. Kwame Nkrumah University of Science and Technology" />
+                </div>
+                <div class="field">
+                  <label for="pdfFile">Admission PDF File</label>
+                  <input id="pdfFile" type="file" accept="application/pdf" />
+                </div>
+              </div>
+              <button id="extractPdfBtn" type="button" class="btn btn-primary">Extract &amp; Import PDF</button>
+              <div class="small muted" style="margin-top:10px;">Masters, PhD, and Top-Up programmes are strictly separated from WASSCE undergraduate checks.</div>
+            </div>
+            <div id="pdfStatus" class="banner" hidden style="margin-top:14px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Bulk JSON Import</h3>
+                <p>Paste a JSON array of programme objects to insert directly without duplicating existing entries.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bulkJson">JSON Array</label>
+              <textarea id="bulkJson" class="mono" placeholder='[{"institution_name":"KNUST","programme_name":"BSc Computer Science","level":"Undergraduate Regular","session":"Regular","cutoff_aggregate":9}]'></textarea>
+            </div>
+            <div style="margin-top:12px;">
+              <button id="bulkImportBtn" type="button" class="btn btn-secondary">Import JSON Rows</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: PROGRAMMES -->
+        <section id="tab-programmes" class="tab-panel" hidden>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 id="progFormTitle">Add Programme Manually</h3>
+                <p>Keep entry levels exact so Undergraduate, HND, Diploma, Masters, and PhD never mix.</p>
+              </div>
+              <button id="cancelEditBtn" type="button" class="btn btn-secondary btn-sm" hidden>Cancel Edit</button>
+            </div>
+
+            <form id="progForm">
+              <input id="progId" type="hidden" />
+              <div class="form-grid">
+                <div class="field">
+                  <label for="progInst">Institution Name</label>
+                  <input id="progInst" type="text" placeholder="e.g. KNUST" required />
+                </div>
+                <div class="field span-2">
+                  <label for="progName">Programme Name</label>
+                  <input id="progName" type="text" placeholder="e.g. BSc Computer Science" required />
+                </div>
+                <div class="field">
+                  <label for="progLevel">Entry Level</label>
+                  <select id="progLevel">
+                    <option>Undergraduate Regular</option>
+                    <option>Undergraduate Fee-Paying</option>
+                    <option>Undergraduate Parallel</option>
+                    <option>Undergraduate Sandwich</option>
+                    <option>Undergraduate Weekend</option>
+                    <option>HND</option>
+                    <option>Diploma</option>
+                    <option>Top-Up / Post-Diploma</option>
+                    <option>Postgraduate / Masters</option>
+                    <option>PhD / Doctorate</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="progSession">Session</label>
+                  <select id="progSession">
+                    <option>Regular</option>
+                    <option>Fee-Paying</option>
+                    <option>Parallel</option>
+                    <option>Sandwich</option>
+                    <option>Weekend</option>
+                    <option>Evening</option>
+                    <option>Distance</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="progCutoff">Cut-off Aggregate</label>
+                  <input id="progCutoff" type="number" min="6" max="54" placeholder="e.g. 12" />
+                </div>
+                <div class="field">
+                  <label for="progDeadline">Deadline (optional)</label>
+                  <input id="progDeadline" type="text" placeholder="e.g. 31 Aug 2027" />
+                </div>
+                <div class="field span-2">
+                  <label for="progElectives">Required Electives (comma-separated)</label>
+                  <input id="progElectives" type="text" placeholder="e.g. Elective Mathematics, Physics, Chemistry" />
+                </div>
+              </div>
+              <div class="actions-row" style="margin-top:16px;">
+                <button id="saveProgBtn" type="submit" class="btn btn-primary">Save Programme</button>
+              </div>
             </form>
           </div>
+
           <div class="card">
-            <h3>Add Ambassador</h3>
-            <form id="ambForm" class="stack">
-              <input id="ambName" placeholder="Full Name" required />
-              <input id="ambPhone" placeholder="Phone Number" />
-              <input id="ambCode" placeholder="Custom Code (optional)" />
-              <button class="btn btn-yellow btn-block" type="submit">Save Ambassador</button>
+            <div class="card-head">
+              <div>
+                <h3>Programme Catalogue</h3>
+                <p id="progCountLabel">Click Edit on any row to update it in place without re-uploading.</p>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <input id="progSearch" type="search" placeholder="Search institution or programme..." />
+              <select id="progCategoryFilter">
+                <option value="">All entry categories</option>
+                <option value="UNDERGRAD_REGULAR">Undergrad Regular</option>
+                <option value="UNDERGRAD_FEE_PAYING">Fee-Paying / Parallel</option>
+                <option value="UNDERGRAD_SANDWICH_WEEKEND">Sandwich / Weekend</option>
+                <option value="HND">HND</option>
+                <option value="DIPLOMA">Diploma</option>
+                <option value="TOPUP_GRADUATE">Top-Up / Mature</option>
+                <option value="POSTGRADUATE">Masters / PhD</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Programme</th>
+                    <th>Institution</th>
+                    <th>Category / Level</th>
+                    <th>Cut-off</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="progsBody">
+                  <tr><td colspan="5" class="muted">Loading programmes...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PRICING & PLANS -->
+        <section id="tab-pricing" class="tab-panel" hidden>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Manage Plan Prices</h3>
+                <p>Updates save directly to your <strong>Plans</strong> sheet, clear the server cache, and reflect on CoursePath immediately.</p>
+              </div>
+              <span class="badge badge-blue">Auto-PDF ≥ GH₵10</span>
+            </div>
+
+            <div class="banner warn" style="margin-bottom:18px;">
+              Plans priced at <strong>GH₵10.00 or higher</strong> automatically email the school-grouped PDF breakdown. Plans below GH₵10 show the exit warning and Print / Save PDF button instead.
+            </div>
+
+            <div id="pricingStatus" class="banner" hidden></div>
+            <div id="pricingGrid" class="pricing-grid">
+              <p class="muted">Loading plans...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: PAYMENTS -->
+        <section id="tab-payments" class="tab-panel" hidden>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Paystack Transactions</h3>
+                <p>Verified Mobile Money and card payments across all student plans.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Reference</th>
+                    <th>Email</th>
+                    <th>Plan</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsBody">
+                  <tr><td colspan="6" class="muted">Loading transactions...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: PROMOS & AMBASSADORS -->
+        <section id="tab-promos" class="tab-panel" hidden>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Create Promo Code</h3>
+                <p>Discount codes are automatically validated against your minimum final price rule.</p>
+              </div>
+            </div>
+            <form id="promoForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="promoCode">Promo Code</label>
+                  <input id="promoCode" type="text" placeholder="e.g. WASSCE27" style="text-transform:uppercase;" required />
+                </div>
+                <div class="field">
+                  <label for="promoDiscount">Discount (GH₵)</label>
+                  <input id="promoDiscount" type="number" min="0.5" step="0.5" placeholder="e.g. 2" required />
+                </div>
+                <div class="field" style="justify-content:flex-end;">
+                  <button type="submit" class="btn btn-primary">Add Promo Code</button>
+                </div>
+              </div>
             </form>
           </div>
-        </div>
 
-        <div class="card">
-          <h3>Active Promo Codes</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Code</th><th>Discount</th><th>Uses</th><th>Active</th></tr></thead>
-              <tbody id="promosTableBody"></tbody>
-            </table>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Active Promo Codes</h3>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Discount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="promosBody">
+                  <tr><td colspan="3" class="muted">Loading promo codes...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-
-        <div class="card">
-          <h3>Ambassadors</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Code</th><th>Name</th><th>Phone</th><th>Referrals</th><th>Earned (GH₵)</th></tr></thead>
-              <tbody id="ambTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw4-_8hqUHE6AOzXA7wjmdh2MkADS1Z-HdaIneVX8lj7G0HE9gxARshBif7_7fWdFOYCg/exec';
-    const DEVICE_KEY = 'azz_admin_device_id';
-    const TOKEN_KEY = 'azz_admin_token';
+  <div id="toast" class="toast" hidden></div>
 
-    let deviceId = localStorage.getItem(DEVICE_KEY);
-    if (!deviceId) {
-      deviceId = 'DEV-' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now());
-      localStorage.setItem(DEVICE_KEY, deviceId);
+  <script>
+    // ============================================================
+    // CONFIGURATION — PASTE YOUR GOOGLE APPS SCRIPT /exec URL BELOW
+    // ============================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4-_8hqUHE6AOzXA7wjmdh2MkADS1Z-HdaIneVX8lj7G0HE9gxARshBif7_7fWdFOYCg/exec";
+
+    const DEVICE_KEY = "azz_admin_device_id";
+    const TOKEN_KEY = "azz_admin_token";
+    const EMAIL_KEY = "azz_admin_email";
+
+    const TAB_META = {
+      overview:   ["Overview & Security", "CoursePath live operations and security audit"],
+      import:     ["AI PDF & Import", "Upload admission PDFs with smart duplicate skipping"],
+      programmes: ["Programmes", "Add, edit, search, and separate entry levels cleanly"],
+      pricing:    ["Pricing & Plans", "Adjust plan prices, check limits, validity, and PDF tier rules"],
+      payments:   ["Payments", "Verified Paystack Mobile Money and card history"],
+      promos:     ["Promos & Ambassadors", "Manage discount codes and referral incentives"]
+    };
+
+    let allProgrammes = [];
+    let currentTab = "overview";
+
+    // ---------- Helpers ----------
+    function $(id) { return document.getElementById(id); }
+
+    function getDeviceId() {
+      let id = localStorage.getItem(DEVICE_KEY);
+      if (!id) {
+        id = "dev_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+        localStorage.setItem(DEVICE_KEY, id);
+      }
+      return id;
     }
 
-    let adminToken = localStorage.getItem(TOKEN_KEY) || '';
-    let lastGps = null;
-    let pendingEmail = '';
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.hidden = true; }, 3400);
+    }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('adminStep1').addEventListener('submit', onRequestOtp);
-      document.getElementById('adminStep2').addEventListener('submit', onVerifyOtp);
-      document.getElementById('adminLogoutBtn').addEventListener('click', onLogout);
-      document.getElementById('extractPdfBtn').addEventListener('click', onExtractPdf);
-      document.getElementById('extractTextBtn').addEventListener('click', onExtractText);
-      document.getElementById('manualProgForm').addEventListener('submit', onSaveProgramme);
-      document.getElementById('promoForm').addEventListener('submit', onSavePromo);
-      document.getElementById('ambForm').addEventListener('submit', onSaveAmbassador);
+    function setBanner(id, msg, type = "info") {
+      const el = $(id);
+      if (!el) return;
+      if (!msg) { el.hidden = true; return; }
+      el.className = "banner" + (type === "error" ? " error" : type === "success" ? " success" : type === "warn" ? " warn" : "");
+      el.textContent = msg;
+      el.hidden = false;
+    }
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
 
-      if (adminToken) enterPortal();
-    });
+    function fmtDate(val) {
+      if (!val) return "—";
+      const d = new Date(val);
+      if (isNaN(d)) return esc(val);
+      return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    }
 
-    function getGps() {
+    async function apiCall(action, payload = {}) {
+      const token = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || "";
+      const body = Object.assign({ action, token, adminToken: token, deviceId: getDeviceId() }, payload);
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body)
+        });
+        return await res.json();
+      } catch (err) {
+        return { ok: false, error: "Network error reaching Apps Script: " + err.message };
+      }
+    }
+
+    function getLocationMandatory() {
       return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) return reject(new Error('GPS is not supported on this device.'));
+        if (!navigator.geolocation) {
+          return reject(new Error("Your browser does not support GPS location. Admin login requires it."));
+        }
         navigator.geolocation.getCurrentPosition(
-          pos => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: Math.round(pos.coords.accuracy) }),
-          () => reject(new Error('Location permission denied. Login is blocked without GPS.')),
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+          pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }),
+          () => reject(new Error("Location permission is mandatory to access the Admin Console. Please allow GPS access and try again.")),
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
         );
       });
     }
 
-    async function api(payload) {
-      const resp = await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      return JSON.parse(await resp.text());
+    // ---------- Auth ----------
+    function enterApp(email) {
+      $("loginShell").hidden = true;
+      $("appShell").hidden = false;
+      $("sidebarAdminEmail").textContent = email || "Admin";
+      if (window.innerWidth <= 960) $("mobileLogoutBtn").style.display = "inline-flex";
+      switchTab("overview");
     }
 
-    async function onRequestOtp(e) {
-      e.preventDefault();
-      const btn = document.getElementById('sendOtpBtn');
-      setBanner('loginBanner', '', '');
-      setLoading(btn, true, 'Getting GPS & sending OTP...');
-      try {
-        lastGps = await getGps();
-        pendingEmail = document.getElementById('adminEmail').value.trim();
-        const res = await api({
-          action: 'adminRequestOtp',
-          email: pendingEmail,
-          deviceId,
-          deviceInfo: navigator.userAgent.slice(0, 120),
-          ...lastGps
-        });
-        if (!res.ok) throw new Error(res.error);
-        document.getElementById('adminStep1').hidden = true;
-        document.getElementById('adminStep2').hidden = false;
-        setBanner('loginBanner', res.message, 'success');
-      } catch (err) {
-        setBanner('loginBanner', err.message, 'error');
-      } finally {
-        setLoading(btn, false);
-      }
-    }
-
-    async function onVerifyOtp(e) {
-      e.preventDefault();
-      const btn = document.getElementById('verifyOtpBtn');
-      setLoading(btn, true, 'Verifying...');
-      try {
-        const res = await api({
-          action: 'adminVerifyOtp',
-          email: pendingEmail,
-          otp: document.getElementById('adminOtp').value.trim(),
-          deviceId,
-          deviceInfo: navigator.userAgent.slice(0, 120),
-          ...(lastGps || {})
-        });
-        if (!res.ok) throw new Error(res.error);
-        adminToken = res.token;
-        localStorage.setItem(TOKEN_KEY, adminToken);
-        document.getElementById('adminUserEmail').textContent = res.email;
-        enterPortal();
-      } catch (err) {
-        setBanner('loginBanner', err.message, 'error');
-      } finally {
-        setLoading(btn, false);
-      }
-    }
-
-    function enterPortal() {
-      document.getElementById('loginView').hidden = true;
-      document.getElementById('portalView').hidden = false;
-      loadDashboard();
-    }
-
-    function onLogout() {
+    function exitApp() {
+      sessionStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(TOKEN_KEY);
-      adminToken = '';
-      document.getElementById('portalView').hidden = true;
-      document.getElementById('loginView').hidden = false;
-      document.getElementById('adminStep1').hidden = false;
-      document.getElementById('adminStep2').hidden = true;
+      localStorage.removeItem(EMAIL_KEY);
+      $("appShell").hidden = true;
+      $("loginShell").hidden = false;
     }
 
-    function switchTab(id) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
-      document.querySelectorAll('.tab-pane').forEach(p => (p.hidden = p.id !== id));
-      setBanner('portalBanner', '', '');
-      if (id === 'tabOverview') loadDashboard();
-      if (id === 'tabProgrammes') loadProgrammes();
-      if (id === 'tabPayments') loadTransactions();
-      if (id === 'tabPromos') loadPromos();
-    }
+    $("deviceIdPreview").textContent = getDeviceId();
 
-    async function loadDashboard() {
-      const res = await api({ action: 'adminDashboard', token: adminToken, deviceId });
-      if (!res.ok) { setBanner('portalBanner', res.error, 'error'); return; }
-      document.getElementById('kpiUsers').textContent = res.kpis.users;
-      document.getElementById('kpiSearches').textContent = res.kpis.searches;
-      document.getElementById('kpiProgs').textContent = res.kpis.programmes;
-      document.getElementById('kpiLogs').textContent = res.kpis.logs;
-      document.getElementById('logsTableBody').innerHTML = (res.logs || []).map(l => `
-        <tr>
-          <td>${esc(String(l.timestamp || '').slice(0, 16).replace('T', ' '))}</td>
-          <td>${esc(l.email)}</td>
-          <td><span class="badge ${l.status === 'SUCCESS' ? 'badge-ok' : l.status === 'FAILED' ? 'badge-err' : 'badge-warn'}">${esc(l.status)}</span></td>
-          <td>${esc(l.reason)}</td>
-          <td>${l.latitude ? `${Number(l.latitude).toFixed(4)}, ${Number(l.longitude).toFixed(4)}` : '—'}</td>
-          <td>${esc(String(l.device_id || '').slice(0, 12))}</td>
-        </tr>
-      `).join('');
-    }
-
-    async function loadProgrammes() {
-      const res = await api({ action: 'adminListProgrammes', token: adminToken, deviceId });
-      if (!res.ok) return setBanner('portalBanner', res.error, 'error');
-      document.getElementById('progsTableBody').innerHTML = (res.programmes || []).map(p => `
-        <tr>
-          <td><strong>${esc(p.name)}</strong></td>
-          <td>${esc(p.institution_name)}</td>
-          <td>${esc(p.level)}</td>
-          <td>${esc(p.session)}</td>
-          <td>${esc(p.cutoff_aggregate)}</td>
-          <td>${esc(String(p.deadline || '').slice(0, 10))}</td>
-          <td><button class="btn btn-danger" onclick="deleteProg('${esc(p.programme_id)}')">Delete</button></td>
-        </tr>
-      `).join('');
-    }
-
-    async function deleteProg(id) {
-      if (!confirm('Delete this programme?')) return;
-      const res = await api({ action: 'adminDeleteProgramme', token: adminToken, deviceId, programme_id: id });
-      if (!res.ok) return setBanner('portalBanner', res.error, 'error');
-      loadProgrammes();
-      loadDashboard();
-    }
-
-    async function onSaveProgramme(e) {
+    $("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const btn = e.target.querySelector('button[type="submit"]');
-      setLoading(btn, true, 'Saving...');
+      setBanner("loginBanner", "");
+      const btn = $("loginBtn");
+      const old = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Verifying GPS &amp; credentials...';
+
       try {
-        const res = await api({
-          action: 'adminSaveProgramme', token: adminToken, deviceId,
-          programme: {
-            institution_name: v('mpInst'), name: v('mpName'), level: v('mpLevel'),
-            session: v('mpSession'), cutoff_aggregate: Number(v('mpCutoff')),
-            min_core_grade: v('mpMinCore'), deadline: v('mpDeadline'),
-            tuition_note: v('mpTuition'), shs_tracks: v('mpTracks'), required_electives: v('mpElectives')
+        const coords = await getLocationMandatory();
+        const email = $("loginEmail").value.trim();
+        const password = $("loginPassword").value;
+        const res = await apiCall("adminLogin", {
+          email,
+          password,
+          lat: coords.lat,
+          lng: coords.lng,
+          latitude: coords.lat,
+          longitude: coords.lng,
+          accuracy: coords.accuracy,
+          userAgent: navigator.userAgent
+        });
+
+        if (!res || !res.ok) {
+          setBanner("loginBanner", (res && res.error) || "Sign in failed.", "error");
+        } else {
+          const tok = res.token || res.adminToken || "";
+          if (tok) {
+            sessionStorage.setItem(TOKEN_KEY, tok);
+            localStorage.setItem(TOKEN_KEY, tok);
           }
-        });
-        if (!res.ok) throw new Error(res.error);
-        e.target.reset();
-        setBanner('portalBanner', 'Programme saved!', 'success');
-        loadProgrammes();
-        loadDashboard();
-      } catch (err) { setBanner('portalBanner', err.message, 'error'); }
-      finally { setLoading(btn, false); }
-    }
-
-    async function onExtractPdf() {
-      const file = document.getElementById('pdfFileInput').files[0];
-      if (!file) return setBanner('portalBanner', 'Choose a PDF file first.', 'error');
-      const btn = document.getElementById('extractPdfBtn');
-      setLoading(btn, true, 'Extracting with Gemini...');
-      try {
-        const b64 = await new Promise((res, rej) => {
-          const r = new FileReader();
-          r.onload = () => res(String(r.result).split(',')[1]);
-          r.onerror = rej;
-          r.readAsDataURL(file);
-        });
-        const out = await api({ action: 'adminExtractPdf', token: adminToken, deviceId, fileName: file.name, mimeType: file.type || 'application/pdf', base64Data: b64 });
-        if (!out.ok) throw new Error(out.error);
-        setBanner('portalBanner', out.message, 'success');
-        loadDashboard();
-      } catch (err) { setBanner('portalBanner', err.message, 'error'); }
-      finally { setLoading(btn, false); }
-    }
-
-    async function onExtractText() {
-      const rawText = v('bulkTextInput').trim();
-      if (!rawText) return setBanner('portalBanner', 'Paste text first.', 'error');
-      const btn = document.getElementById('extractTextBtn');
-      setLoading(btn, true, 'Sorting with Gemini...');
-      try {
-        const out = await api({ action: 'adminExtractText', token: adminToken, deviceId, rawText });
-        if (!out.ok) throw new Error(out.error);
-        setBanner('portalBanner', out.message, 'success');
-        document.getElementById('bulkTextInput').value = '';
-        loadDashboard();
-      } catch (err) { setBanner('portalBanner', err.message, 'error'); }
-      finally { setLoading(btn, false); }
-    }
-
-    async function loadTransactions() {
-      const res = await api({ action: 'adminListTransactions', token: adminToken, deviceId });
-      if (!res.ok) return setBanner('portalBanner', res.error, 'error');
-      document.getElementById('txTableBody').innerHTML = (res.transactions || []).map(t => `
-        <tr>
-          <td>${esc(t.reference)}</td>
-          <td>${esc(t.email)}</td>
-          <td>${esc(t.plan_code)}</td>
-          <td>GH₵${esc(t.final_amount_ghs)}</td>
-          <td><span class="badge ${t.status === 'SUCCESS' ? 'badge-ok' : 'badge-warn'}">${esc(t.status)}</span></td>
-          <td>${esc(String(t.created_at || '').slice(0, 10))}</td>
-        </tr>
-      `).join('');
-    }
-
-    async function loadPromos() {
-      const [pRes, aRes] = await Promise.all([
-        api({ action: 'adminListPromos', token: adminToken, deviceId }),
-        api({ action: 'adminListAmbassadors', token: adminToken, deviceId })
-      ]);
-      document.getElementById('promosTableBody').innerHTML = (pRes.promos || []).map(p => `
-        <tr><td><strong>${esc(p.code)}</strong></td><td>GH₵${esc(p.discount_ghs)}</td><td>${esc(p.uses)}/${esc(p.max_uses)}</td><td>${p.active ? 'Yes' : 'No'}</td></tr>
-      `).join('');
-      document.getElementById('ambTableBody').innerHTML = (aRes.ambassadors || []).map(a => `
-        <tr><td><strong>${esc(a.ambassador_code)}</strong></td><td>${esc(a.full_name)}</td><td>${esc(a.phone)}</td><td>${esc(a.total_referrals)}</td><td>GH₵${esc(a.total_earned_ghs)}</td></tr>
-      `).join('');
-    }
-
-    async function onSavePromo(e) {
-      e.preventDefault();
-      const res = await api({ action: 'adminSavePromo', token: adminToken, deviceId, code: v('pmCode'), discount_ghs: Number(v('pmDiscount')), max_uses: Number(v('pmMax')) });
-      if (!res.ok) return setBanner('portalBanner', res.error, 'error');
-      e.target.reset(); setBanner('portalBanner', 'Promo code saved!', 'success'); loadPromos();
-    }
-
-    async function onSaveAmbassador(e) {
-      e.preventDefault();
-      const res = await api({ action: 'adminSaveAmbassador', token: adminToken, deviceId, full_name: v('ambName'), phone: v('ambPhone'), ambassador_code: v('ambCode') });
-      if (!res.ok) return setBanner('portalBanner', res.error, 'error');
-      e.target.reset(); setBanner('portalBanner', 'Ambassador saved!', 'success'); loadPromos();
-    }
-
-    function v(id) { return document.getElementById(id).value; }
-    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-    function setBanner(id, msg, type) {
-      const el = document.getElementById(id);
-      if (!msg) { el.hidden = true; return; }
-      el.textContent = msg;
-      el.className = 'banner ' + (type || '');
-      el.hidden = false;
-    }
-    function setLoading(btn, on, text) {
-      if (on) {
-        if (!btn.dataset.orig) btn.dataset.orig = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = `<span class="spinner"></span> ${esc(text)}`;
-      } else {
+          localStorage.setItem(EMAIL_KEY, email);
+          enterApp(email);
+        }
+      } catch (err) {
+        setBanner("loginBanner", err.message, "error");
+      } finally {
         btn.disabled = false;
-        if (btn.dataset.orig) btn.innerHTML = btn.dataset.orig;
+        btn.innerHTML = old;
       }
+    });
+
+    $("logoutBtn").addEventListener("click", () => { apiCall("adminLogout"); exitApp(); });
+    $("mobileLogoutBtn").addEventListener("click", () => { apiCall("adminLogout"); exitApp(); });
+
+    // ---------- Tabs ----------
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-panel").forEach(p => p.hidden = true);
+      const active = $("tab-" + tab);
+      if (active) active.hidden = false;
+
+      document.querySelectorAll("[data-tab]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+      });
+
+      const meta = TAB_META[tab] || ["Admin", ""];
+      $("pageTitle").textContent = meta[0];
+      $("pageSub").textContent = meta[1];
+      setBanner("globalBanner", "");
+
+      if (tab === "overview") loadOverview();
+      if (tab === "programmes") loadProgrammes();
+      if (tab === "pricing") loadPlans();
+      if (tab === "payments") loadPayments();
+      if (tab === "promos") loadPromos();
+    }
+
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    $("refreshBtn").addEventListener("click", () => switchTab(currentTab));
+
+    // ---------- Overview ----------
+    async function loadOverview() {
+      const res = await apiCall("adminOverview");
+      if (!res || !res.ok) {
+        setBanner("globalBanner", (res && res.error) || "Could not load overview.", "error");
+        return;
+      }
+      const s = res.stats || res;
+      $("kpiUsers").textContent = s.usersCount ?? s.studentAccounts ?? s.users ?? 0;
+      $("kpiSearches").textContent = s.searchesCount ?? s.savedSearches ?? s.searches ?? 0;
+      $("kpiProgs").textContent = s.programmesCount ?? s.programmes ?? 0;
+      $("kpiLogs").textContent = s.loginLogsCount ?? s.logsCount ?? (res.logs ? res.logs.length : 0);
+
+      const logs = res.logs || res.loginLogs || [];
+      $("logsBody").innerHTML = logs.length
+        ? logs.slice(0, 25).map(l => {
+            const st = String(l.status || "").toUpperCase();
+            const bClass = st.includes("SUCCESS") ? "badge-green" : "badge-red";
+            const loc = (l.lat && l.lng) ? `${Number(l.lat).toFixed(4)}, ${Number(l.lng).toFixed(4)}` : (l.location || "—");
+            return `<tr>
+              <td>${fmtDate(l.timestamp || l.date)}</td>
+              <td>${esc(l.email)}</td>
+              <td><span class="badge ${bClass}">${esc(st || "INFO")}</span></td>
+              <td class="mono">${esc(loc)}</td>
+              <td class="mono">${esc(l.device_id || l.deviceId || "—")}</td>
+            </tr>`;
+          }).join("")
+        : '<tr><td colspan="5" class="muted">No login activity yet.</td></tr>';
+    }
+
+    // ---------- AI PDF & Import ----------
+    $("extractPdfBtn").addEventListener("click", async () => {
+      const file = $("pdfFile").files[0];
+      if (!file) { setBanner("pdfStatus", "Select a PDF file first.", "error"); return; }
+      const btn = $("extractPdfBtn");
+      const old = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Extracting with Gemini...';
+      setBanner("pdfStatus", "Reading PDF and skipping duplicate courses...", "info");
+
+      try {
+        const b64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        const res = await apiCall("adminExtractPdf", {
+          fileName: file.name,
+          mimeType: file.type || "application/pdf",
+          base64: b64,
+          institutionHint: $("pdfInstitution").value.trim()
+        });
+        if (!res || !res.ok) {
+          setBanner("pdfStatus", (res && res.error) || "Extraction failed.", "error");
+        } else {
+          setBanner("pdfStatus", res.message || `Imported ${res.imported || 0} new programmes (${res.skipped || 0} duplicates skipped).`, "success");
+          $("pdfFile").value = "";
+        }
+      } catch (err) {
+        setBanner("pdfStatus", err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = old;
+      }
+    });
+
+    $("bulkImportBtn").addEventListener("click", async () => {
+      let items;
+      try { items = JSON.parse($("bulkJson").value); }
+      catch { showToast("Invalid JSON array."); return; }
+      const res = await apiCall("adminBulkImport", { programmes: items });
+      if (!res || !res.ok) showToast((res && res.error) || "Import failed.");
+      else { showToast(res.message || "Imported successfully."); $("bulkJson").value = ""; }
+    });
+
+    // ---------- Programmes (Add / Edit / Delete / Search) ----------
+    async function loadProgrammes() {
+      const res = await apiCall("adminListProgrammes");
+      if (!res || !res.ok) {
+        setBanner("globalBanner", (res && res.error) || "Could not load programmes.", "error");
+        return;
+      }
+      allProgrammes = res.programmes || [];
+      renderProgrammes();
+    }
+
+    function renderProgrammes() {
+      const q = $("progSearch").value.trim().toLowerCase();
+      const cat = $("progCategoryFilter").value;
+      const filtered = allProgrammes.filter(p => {
+        const hay = `${p.programme_name || p.name || ""} ${p.institution_name || p.institution || ""} ${p.level || ""}`.toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        const matchC = !cat || String(p.entry_category || "").toUpperCase() === cat;
+        return matchQ && matchC;
+      });
+      $("progCountLabel").textContent = `Showing ${filtered.length} of ${allProgrammes.length} programmes.`;
+      $("progsBody").innerHTML = filtered.length
+        ? filtered.map(p => {
+            const id = p.programme_id || p.id || "";
+            const name = p.programme_name || p.name || "";
+            const inst = p.institution_name || p.institution || "";
+            const lvl = p.entry_category || p.level || "—";
+            const cutoff = p.cutoff_aggregate ?? p.cutoff ?? "—";
+            return `<tr>
+              <td><strong style="color:var(--ink);">${esc(name)}</strong></td>
+              <td>${esc(inst)}</td>
+              <td><span class="badge badge-slate">${esc(lvl)}</span></td>
+              <td class="num">${esc(cutoff)}</td>
+              <td style="text-align:right; white-space:nowrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="editProgramme('${esc(id)}')">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteProgramme('${esc(id)}')">Delete</button>
+              </td>
+            </tr>`;
+          }).join("")
+        : '<tr><td colspan="5" class="muted">No programmes match your filter.</td></tr>';
+    }
+
+    $("progSearch").addEventListener("input", renderProgrammes);
+    $("progCategoryFilter").addEventListener("change", renderProgrammes);
+
+    window.editProgramme = function(id) {
+      const p = allProgrammes.find(x => String(x.programme_id || x.id) === String(id));
+      if (!p) return;
+      $("progId").value = id;
+      $("progInst").value = p.institution_name || p.institution || "";
+      $("progName").value = p.programme_name || p.name || "";
+      $("progLevel").value = p.level || "Undergraduate Regular";
+      $("progSession").value = p.session || "Regular";
+      $("progCutoff").value = p.cutoff_aggregate ?? p.cutoff ?? "";
+      $("progDeadline").value = p.deadline || "";
+      $("progElectives").value = Array.isArray(p.required_electives) ? p.required_electives.join(", ") : (p.required_electives || "");
+      $("progFormTitle").textContent = "Edit Programme";
+      $("saveProgBtn").textContent = "Update Programme";
+      $("cancelEditBtn").hidden = false;
+      $("progFormTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    function resetProgForm() {
+      $("progForm").reset();
+      $("progId").value = "";
+      $("progFormTitle").textContent = "Add Programme Manually";
+      $("saveProgBtn").textContent = "Save Programme";
+      $("cancelEditBtn").hidden = true;
+    }
+
+    $("cancelEditBtn").addEventListener("click", resetProgForm);
+
+    $("progForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("saveProgBtn");
+      const old = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      const res = await apiCall("adminSaveProgramme", {
+        programme_id: $("progId").value || undefined,
+        institution_name: $("progInst").value.trim(),
+        programme_name: $("progName").value.trim(),
+        level: $("progLevel").value,
+        session: $("progSession").value,
+        cutoff_aggregate: $("progCutoff").value ? Number($("progCutoff").value) : "",
+        deadline: $("progDeadline").value.trim(),
+        required_electives: $("progElectives").value.trim()
+      });
+      btn.disabled = false;
+      btn.textContent = old;
+      if (!res || !res.ok) showToast((res && res.error) || "Could not save programme.");
+      else {
+        showToast(res.message || "Programme saved.");
+        resetProgForm();
+        loadProgrammes();
+      }
+    });
+
+    window.deleteProgramme = async function(id) {
+      if (!confirm("Delete this programme permanently?")) return;
+      const res = await apiCall("adminDeleteProgramme", { programme_id: id });
+      if (!res || !res.ok) showToast((res && res.error) || "Delete failed.");
+      else { showToast("Programme deleted."); loadProgrammes(); }
+    };
+
+    // ---------- PRICING & PLANS ----------
+    async function loadPlans() {
+      const grid = $("pricingGrid");
+      setBanner("pricingStatus", "");
+      grid.innerHTML = '<p class="muted">Loading plans...</p>';
+      const res = await apiCall("adminListPlans");
+      if (!res || !res.ok) {
+        grid.innerHTML = "";
+        setBanner("pricingStatus", (res && res.error) || "Could not load plans. Make sure adminListPlans is added to code.gs.", "error");
+        return;
+      }
+      const plans = res.plans || [];
+      if (!plans.length) {
+        grid.innerHTML = '<p class="muted">No plans found in the Plans sheet.</p>';
+        return;
+      }
+      grid.innerHTML = plans.map(p => {
+        const code = p.plan_code || p.code || "";
+        const name = p.plan_name || p.name || code;
+        const price = p.price_ghs ?? p.price ?? p.amount_ghs ?? 0;
+        const checks = p.check_limit ?? p.checks ?? p.max_checks ?? 1;
+        const days = p.duration_days ?? p.days ?? p.validity_days ?? 1;
+        const sms = p.sms_limit ?? p.sms ?? 0;
+        const active = String(p.active ?? p.is_active ?? "true").toUpperCase() === "TRUE";
+        const getsPdf = Number(price) >= 10;
+
+        return `
+          <div class="price-card" data-plan-code="${esc(code)}">
+            <div class="price-card-head">
+              <div>
+                <h4>${esc(name)}</h4>
+                <div class="mono muted">${esc(code)}</div>
+              </div>
+              <span class="badge ${getsPdf ? "badge-green" : "badge-slate"}">${getsPdf ? "Auto-PDF Email" : "Print Only"}</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Price (GH₵)</label>
+                <input type="number" min="1" step="0.5" data-field="price_ghs" class="num" value="${esc(price)}" />
+              </div>
+              <div class="field">
+                <label>Check Limit</label>
+                <input type="number" min="1" step="1" data-field="check_limit" class="num" value="${esc(checks)}" />
+              </div>
+              <div class="field">
+                <label>Days Valid</label>
+                <input type="number" min="1" step="1" data-field="duration_days" class="num" value="${esc(days)}" />
+              </div>
+              <div class="field">
+                <label>SMS Limit</label>
+                <input type="number" min="0" step="1" data-field="sms_limit" class="num" value="${esc(sms)}" />
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-top:4px;">
+              <label class="toggle-label">
+                <input type="checkbox" data-field="active" ${active ? "checked" : ""} />
+                Visible on website
+              </label>
+              <button type="button" class="btn btn-primary btn-sm" onclick="savePlan('${esc(code)}', this)">Save Changes</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.savePlan = async function(code, btn) {
+      const card = btn.closest(".price-card");
+      const old = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      const res = await apiCall("adminUpdatePlan", {
+        plan_code: code,
+        price_ghs: Number(card.querySelector('[data-field="price_ghs"]').value),
+        check_limit: Number(card.querySelector('[data-field="check_limit"]').value),
+        duration_days: Number(card.querySelector('[data-field="duration_days"]').value),
+        sms_limit: Number(card.querySelector('[data-field="sms_limit"]').value),
+        active: card.querySelector('[data-field="active"]').checked
+      });
+      btn.disabled = false;
+      btn.textContent = old;
+      if (!res || !res.ok) {
+        setBanner("pricingStatus", (res && res.error) || "Failed to update plan.", "error");
+      } else {
+        setBanner("pricingStatus", res.message || `${code} updated and cache cleared.`, "success");
+        showToast(`${code} price saved`);
+        loadPlans();
+      }
+    };
+
+    // ---------- Payments ----------
+    async function loadPayments() {
+      const res = await apiCall("adminListPayments");
+      const rows = (res && res.ok) ? (res.payments || res.transactions || []) : [];
+      $("paymentsBody").innerHTML = rows.length
+        ? rows.map(tx => {
+            const st = String(tx.status || "").toUpperCase();
+            const b = st === "SUCCESS" || st === "PAID" ? "badge-green" : "badge-slate";
+            return `<tr>
+              <td>${fmtDate(tx.created_at || tx.date)}</td>
+              <td class="mono">${esc(tx.reference || tx.ref || "—")}</td>
+              <td>${esc(tx.email || "—")}</td>
+              <td>${esc(tx.plan_code || tx.plan || "—")}</td>
+              <td class="num"><strong>GH₵${esc(tx.amount_ghs ?? tx.amount ?? "0")}</strong></td>
+              <td><span class="badge ${b}">${esc(st || "—")}</span></td>
+            </tr>`;
+          }).join("")
+        : '<tr><td colspan="6" class="muted">No transactions found.</td></tr>';
+    }
+
+    // ---------- Promos ----------
+    async function loadPromos() {
+      const res = await apiCall("adminListPromos");
+      const rows = (res && res.ok) ? (res.promos || []) : [];
+      $("promosBody").innerHTML = rows.length
+        ? rows.map(pr => `<tr>
+            <td class="mono"><strong>${esc(pr.code || pr.promo_code)}</strong></td>
+            <td class="num">GH₵${esc(pr.discount_ghs ?? pr.discount ?? 0)}</td>
+            <td><span class="badge badge-green">${esc(pr.active === false ? "Inactive" : "Active")}</span></td>
+          </tr>`).join("")
+        : '<tr><td colspan="3" class="muted">No promo codes yet.</td></tr>';
+    }
+
+    $("promoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await apiCall("adminSavePromo", {
+        code: $("promoCode").value.trim().toUpperCase(),
+        discount_ghs: Number($("promoDiscount").value)
+      });
+      if (!res || !res.ok) showToast((res && res.error) || "Could not save promo.");
+      else { showToast("Promo code added."); $("promoForm").reset(); loadPromos(); }
+    });
+
+    // Auto-resume active session
+    if (localStorage.getItem(TOKEN_KEY)) {
+      enterApp(localStorage.getItem(EMAIL_KEY) || "Admin");
     }
   </script>
 </body>
