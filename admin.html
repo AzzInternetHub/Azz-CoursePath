@@ -61,7 +61,6 @@
     .muted { color: var(--muted); }
     .small { font-size: 12px; }
 
-    /* LOGIN SCREEN */
     .login-shell {
       min-height: 100vh;
       display: grid;
@@ -107,7 +106,6 @@
     }
     .security-note svg { flex-shrink: 0; margin-top: 2px; color: var(--royal); }
 
-    /* APP LAYOUT */
     .app-shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
 
     .sidebar {
@@ -194,7 +192,6 @@
 
     .content { padding: 24px 26px 56px; max-width: 1280px; width: 100%; margin: 0 auto; }
 
-    /* KPI CARDS */
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
     .kpi {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -208,7 +205,6 @@
     .kpi-val { font-size: 28px; font-weight: 900; color: var(--navy-950); letter-spacing: -0.03em; margin-top: 6px; line-height: 1.1; font-variant-numeric: tabular-nums; }
     .kpi-foot { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
-    /* CARDS */
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
       padding: 22px; box-shadow: var(--shadow-sm); margin-bottom: 20px;
@@ -231,7 +227,6 @@
     .card-head h3 { margin: 0; font-size: 16.5px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.015em; }
     .card-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
 
-    /* FORMS */
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
@@ -250,7 +245,6 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
 
-    /* BUTTONS */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       min-height: 42px; padding: 9px 16px; border-radius: 10px;
@@ -269,25 +263,15 @@
       color: var(--navy-950);
       box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
     }
-    .btn-gold:hover { filter: brightness(0.97); }
-
     .btn-royal {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #fff;
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
     }
-    .btn-royal:hover { background: var(--royal-hover); }
-
     .btn-navy { background: var(--navy-900); color: #fff; }
-    .btn-navy:hover { background: var(--navy-950); }
-
     .btn-outline { background: var(--surface); border-color: var(--border-strong); color: var(--ink); }
-    .btn-outline:hover { background: var(--surface-subtle); }
-
     .btn-danger { background: var(--red-bg); color: var(--red-fg); border-color: var(--red-bd); }
-    .btn-danger:hover { background: #fee2e2; }
 
-    /* PLAN COMMISSION GRID */
     .plan-comm-box {
       background: var(--gold-soft); border: 1.5px solid var(--gold-bd);
       border-radius: 12px; padding: 14px; margin: 14px 0;
@@ -295,7 +279,6 @@
     .plan-comm-box h4 { margin: 0 0 4px; font-size: 13px; color: var(--navy-950); }
     .plan-comm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
 
-    /* TABLES */
     .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
     thead th {
@@ -307,7 +290,6 @@
     tbody tr:last-child td { border-bottom: 0; }
     tbody tr:hover { background: #f8fafc; }
 
-    /* PILLS / BADGES */
     .pill {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
@@ -318,7 +300,6 @@
     .pill-blue { background: var(--blue-bg); color: var(--blue-fg); border: 1px solid var(--blue-bd); }
     .pill-gold { background: var(--gold-soft); color: #854d0e; border: 1px solid var(--gold-bd); }
 
-    /* PLAN CARDS */
     .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
     .plan-card {
       background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px;
@@ -327,7 +308,6 @@
     }
     .plan-card.popular { border-color: var(--gold-bright); box-shadow: 0 8px 24px rgba(234, 179, 8, 0.16); }
 
-    /* ALERTS & TOAST */
     .alert { padding: 10px 13px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; font-weight: 600; }
     .alert-err { background: var(--red-bg); color: var(--red-fg); border: 1px solid var(--red-bd); }
     .alert-ok { background: var(--green-bg); color: var(--green-fg); border: 1px solid var(--green-bd); }
@@ -564,7 +544,7 @@
               <div class="field"><label>Required Electives (comma-separated)</label><input id="progElectives" placeholder="Biology, Chemistry, Physics" /></div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button class="btn btn-gold" onclick="saveProgramme()">Save Programme</button>
+              <button id="saveProgBtn" class="btn btn-gold" onclick="saveProgramme()">Save Programme</button>
               <button class="btn btn-outline" onclick="clearProgForm()">Clear</button>
             </div>
           </div>
@@ -622,7 +602,6 @@
 
         <!-- TAB 6: PROMOS & AMBASSADORS -->
         <section id="tab-promos" hidden>
-          <!-- PROMO CODES -->
           <div class="card">
             <div class="card-head">
               <div class="card-head-left">
@@ -652,7 +631,6 @@
             </div>
           </div>
 
-          <!-- AMBASSADORS -->
           <div class="card gold-top">
             <div class="card-head">
               <div class="card-head-left">
@@ -669,32 +647,12 @@
 
             <input id="ambId" type="hidden" />
             <div class="grid-3">
-              <div class="field">
-                <label>Ambassador Name *</label>
-                <input id="ambName" placeholder="e.g. Kwame Mensah" />
-              </div>
-              <div class="field">
-                <label>Referral Code *</label>
-                <input id="ambCode" placeholder="e.g. KWAME10" style="text-transform:uppercase;" />
-              </div>
-              <div class="field">
-                <label>Default Fallback Commission (GH₵)</label>
-                <input id="ambCommission" type="number" step="0.1" value="1.5" />
-              </div>
-              <div class="field">
-                <label>Phone (SMS Sale Alerts)</label>
-                <input id="ambPhone" type="tel" placeholder="024XXXXXXX" />
-                <small>Uses SMSOnlineGH when a sale completes</small>
-              </div>
-              <div class="field">
-                <label>Email (Email Sale Alerts)</label>
-                <input id="ambEmail" type="email" placeholder="ambassador@email.com" />
-              </div>
-              <div class="field">
-                <label>Paystack Split / Subaccount Code</label>
-                <input id="ambSplitCode" placeholder="SPL_xxxxxxx or ACCT_xxxxxxx" />
-                <small>Optional: auto-splits payout via Paystack</small>
-              </div>
+              <div class="field"><label>Ambassador Name *</label><input id="ambName" placeholder="e.g. Kwame Mensah" /></div>
+              <div class="field"><label>Referral Code *</label><input id="ambCode" placeholder="e.g. KWAME10" style="text-transform:uppercase;" /></div>
+              <div class="field"><label>Default Fallback Commission (GH₵)</label><input id="ambCommission" type="number" step="0.1" value="1.5" /></div>
+              <div class="field"><label>Phone (SMS Sale Alerts)</label><input id="ambPhone" type="tel" placeholder="024XXXXXXX" /><small>Uses SMSOnlineGH when a sale completes</small></div>
+              <div class="field"><label>Email (Email Sale Alerts)</label><input id="ambEmail" type="email" placeholder="ambassador@email.com" /></div>
+              <div class="field"><label>Paystack Split / Subaccount Code</label><input id="ambSplitCode" placeholder="SPL_xxxxxxx or ACCT_xxxxxxx" /><small>Optional: auto-splits payout via Paystack</small></div>
             </div>
 
             <div class="plan-comm-box">
@@ -712,15 +670,8 @@
               <table>
                 <thead>
                   <tr>
-                    <th>Ambassador</th>
-                    <th>Contact</th>
-                    <th>Code</th>
-                    <th>Split Code</th>
-                    <th>Per-Plan Rates</th>
-                    <th>Referrals</th>
-                    <th>Total Earned</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>Ambassador</th><th>Contact</th><th>Code</th><th>Split Code</th>
+                    <th>Per-Plan Rates</th><th>Referrals</th><th>Total Earned</th><th>Status</th><th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="ambassadorsBody"><tr><td colspan="9" class="muted">Loading…</td></tr></tbody>
@@ -743,6 +694,7 @@
     let CURRENT_TAB = 'overview';
     let CACHED_PLANS = [];
     let CACHED_AMBASSADORS = [];
+    let CACHED_PROGRAMMES = [];
 
     function getDeviceId() {
       let id = localStorage.getItem('cp_admin_device_id');
@@ -809,7 +761,7 @@
         navigator.geolocation.getCurrentPosition(
           pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }),
           () => reject(new Error('GPS permission is required to sign in to the Admin Console.')),
-          { enableHighAccuracy: true, timeout: 15000 }
+          { enableHighAccuracy: false, maximumAge: 60000, timeout: 8000 }
         );
       });
     }
@@ -841,10 +793,11 @@
     }
 
     async function verifyAdminOtp() {
-      const code = document.getElementById('adminOtpInput').value.trim();
+      const code = document.getElementById('adminOtpInput').value.replace(/\D/g, '').trim();
       if (code.length !== 6) return showLoginAlert('Enter the 6-digit verification code.', false);
       const btn = document.getElementById('verifyAdminOtpBtn');
       btn.disabled = true;
+      btn.textContent = 'Verifying…';
       try {
         const data = await api({
           action: 'adminVerifyOtp', email: ADMIN_EMAIL, code, deviceId: DEVICE_ID,
@@ -855,8 +808,11 @@
         localStorage.setItem('cp_admin_token', ADMIN_TOKEN);
         localStorage.setItem('cp_admin_email', data.admin.email);
         enterApp(data.admin.email);
+      } catch (err) {
+        showLoginAlert(err.message || 'Network error verifying code.', false);
       } finally {
         btn.disabled = false;
+        btn.textContent = 'Verify & Enter Console';
       }
     }
 
@@ -912,27 +868,38 @@
     }
 
     async function loadOverview() {
-      const data = await api({ action: 'adminOverview' });
-      if (!data.ok) return showToast(data.error || 'Failed to load overview');
-      document.getElementById('kpiStudents').textContent = data.kpis.students;
-      document.getElementById('kpiProgrammes').textContent = data.kpis.programmes;
-      document.getElementById('kpiOrders').textContent = data.kpis.paidOrders;
-      document.getElementById('kpiRevenue').textContent = 'GH₵' + Number(data.kpis.revenueGhs || 0).toFixed(2);
       const body = document.getElementById('loginLogsBody');
-      if (!data.recentLogins || !data.recentLogins.length) {
-        body.innerHTML = '<tr><td colspan="5" class="muted">No login logs yet.</td></tr>';
-        return;
+      try {
+        const data = await api({ action: 'adminOverview' });
+        if (!data || !data.ok) {
+          const msg = (data && data.error) ? data.error : 'Failed to load overview.';
+          if (body) body.innerHTML = `<tr><td colspan="5" style="color:#991b1b;font-weight:700;">${esc(msg)}</td></tr>`;
+          return showToast(msg);
+        }
+        const k = data.kpis || data.stats || data;
+        document.getElementById('kpiStudents').textContent = k.students ?? k.totalStudents ?? k.users ?? 0;
+        document.getElementById('kpiProgrammes').textContent = k.programmes ?? k.totalProgrammes ?? 0;
+        document.getElementById('kpiOrders').textContent = k.paidOrders ?? k.orders ?? 0;
+        document.getElementById('kpiRevenue').textContent = 'GH₵' + Number(k.revenueGhs ?? k.revenue ?? 0).toFixed(2);
+        const logs = data.recentLogins || data.loginLogs || [];
+        if (!logs.length) {
+          body.innerHTML = '<tr><td colspan="5" class="muted">No login logs yet.</td></tr>';
+          return;
+        }
+        body.innerHTML = logs.map(l => {
+          const cls = l.status === 'SUCCESS' ? 'pill-green' : (l.status === 'DENIED' ? 'pill-red' : 'pill-blue');
+          return `<tr>
+            <td class="small">${esc(String(l.created_at || '').slice(0,19).replace('T',' '))}</td>
+            <td>${esc(l.email || '')}</td>
+            <td><span class="pill ${cls}">${esc(l.status || '')}</span></td>
+            <td class="mono">${esc(l.device_id || '')}</td>
+            <td class="mono">${l.lat ? esc(Number(l.lat).toFixed(4)+', '+Number(l.lng).toFixed(4)) : '—'}</td>
+          </tr>`;
+        }).join('');
+      } catch (err) {
+        if (body) body.innerHTML = `<tr><td colspan="5" style="color:#991b1b;font-weight:700;">${esc(err.message || 'Could not reach server.')}</td></tr>`;
+        showToast(err.message || 'Could not reach server.');
       }
-      body.innerHTML = data.recentLogins.map(l => {
-        const cls = l.status === 'SUCCESS' ? 'pill-green' : (l.status === 'DENIED' ? 'pill-red' : 'pill-blue');
-        return `<tr>
-          <td class="small">${esc(String(l.created_at).slice(0,19).replace('T',' '))}</td>
-          <td>${esc(l.email)}</td>
-          <td><span class="pill ${cls}">${esc(l.status)}</span></td>
-          <td class="mono">${esc(l.device_id)}</td>
-          <td class="mono">${l.lat ? esc(Number(l.lat).toFixed(4)+', '+Number(l.lng).toFixed(4)) : '—'}</td>
-        </tr>`;
-      }).join('');
     }
 
     async function extractPdfWithAi() {
@@ -974,22 +941,58 @@
 
     async function loadProgrammes() {
       const q = document.getElementById('progSearchInput').value.trim();
-      const data = await api({ action: 'adminListProgrammes', search: q });
-      if (!data.ok) return showToast(data.error || 'Failed to load programmes');
-      document.getElementById('progCountLabel').textContent = data.total + ' total programmes across all shards';
       const body = document.getElementById('programmesBody');
-      if (!data.programmes.length) {
-        body.innerHTML = '<tr><td colspan="6" class="muted">No programmes found.</td></tr>';
-        return;
+      try {
+        const data = await api({ action: 'adminListProgrammes', search: q });
+        if (!data || !data.ok) {
+          const msg = (data && data.error) ? data.error : 'Failed to load programmes';
+          body.innerHTML = `<tr><td colspan="6" style="color:#991b1b;font-weight:700;">${esc(msg)}</td></tr>`;
+          return showToast(msg);
+        }
+        const list = Array.isArray(data.programmes) ? data.programmes : [];
+        CACHED_PROGRAMMES = list;
+        const total = (data.total !== undefined && data.total !== null) ? data.total : list.length;
+        document.getElementById('progCountLabel').textContent = total + ' total programme' + (total === 1 ? '' : 's') + ' across all shards';
+        if (!list.length) {
+          body.innerHTML = '<tr><td colspan="6" class="muted">No programmes found.</td></tr>';
+          return;
+        }
+        body.innerHTML = list.map((p, idx) => {
+          const inst = p.institution_name || p.institution || '';
+          const name = p.programme_name || p.name || '';
+          const cut = p.cutoff_aggregate ?? p.cutoff ?? '—';
+          const elec = p.elective_requirements || p.electives || '—';
+          const pid = p.programme_id || p.id || '';
+          return `<tr>
+            <td><strong>${esc(inst)}</strong></td>
+            <td>${esc(name)}<div class="small muted">${esc(p.category || '')}</div></td>
+            <td><span class="pill pill-gold">${esc(cut)}</span></td>
+            <td class="small">${esc(elec)}</td>
+            <td class="mono">${esc(p._shard || 'Programmes')}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="editProgramme(${idx})">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteProgramme('${esc(pid)}')">Delete</button>
+            </td>
+          </tr>`;
+        }).join('');
+      } catch (err) {
+        body.innerHTML = `<tr><td colspan="6" style="color:#991b1b;font-weight:700;">${esc(err.message || 'Could not load programmes.')}</td></tr>`;
       }
-      body.innerHTML = data.programmes.map(p => `<tr>
-        <td><strong>${esc(p.institution_name)}</strong></td>
-        <td>${esc(p.programme_name)}<div class="small muted">${esc(p.category)}</div></td>
-        <td><span class="pill pill-gold">${p.cutoff_aggregate}</span></td>
-        <td class="small">${esc(p.elective_requirements)}</td>
-        <td class="mono">${esc(p._shard || 'Programmes')}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="deleteProgramme('${esc(p.programme_id)}')">Delete</button></td>
-      </tr>`).join('');
+    }
+
+    function editProgramme(idx) {
+      const p = CACHED_PROGRAMMES[idx];
+      if (!p) return;
+      document.getElementById('progId').value = p.programme_id || p.id || '';
+      document.getElementById('progInstitution').value = p.institution_name || p.institution || '';
+      document.getElementById('progName').value = p.programme_name || p.name || '';
+      document.getElementById('progCutoff').value = p.cutoff_aggregate ?? p.cutoff ?? '';
+      document.getElementById('progCategory').value = p.category || 'Undergraduate Regular';
+      document.getElementById('progCampus').value = p.campus || '';
+      document.getElementById('progElectives').value = p.elective_requirements || p.electives || '';
+      const saveBtn = document.getElementById('saveProgBtn');
+      if (saveBtn) saveBtn.textContent = 'Update Programme';
+      document.getElementById('progInstitution').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     async function saveProgramme() {
@@ -1011,6 +1014,8 @@
 
     function clearProgForm() {
       ['progId','progInstitution','progName','progCutoff','progCampus','progElectives'].forEach(id => { document.getElementById(id).value = ''; });
+      const saveBtn = document.getElementById('saveProgBtn');
+      if (saveBtn) saveBtn.textContent = 'Save Programme';
     }
 
     async function deleteProgramme(id) {
