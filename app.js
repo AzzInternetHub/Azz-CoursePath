@@ -8,6 +8,7 @@
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw4-_8hqUHE6AOzXA7wjmdh2MkADS1Z-HdaIneVX8lj7G0HE9gxARshBif7_7fWdFOYCg/exec';
 const TOKEN_KEY = 'azz_student_token';
 const USER_KEY = 'azz_student_user';
+const REF_KEY = 'azz_referral_code';
 
 const GRADE_POINTS = {
   A1: 1, B2: 2, B3: 3, C4: 4, C5: 5, C6: 6, D7: 7, E8: 8, F9: 9
@@ -48,13 +49,15 @@ const ELECTIVE_GROUPS = {
 
 const state = {
   token: localStorage.getItem(TOKEN_KEY) || '',
-  user: JSON.parse(localStorage.getItem(USER_KEY) || 'null'),
+  user: safeParse(localStorage.getItem(USER_KEY), null),
+  referralCode: localStorage.getItem(REF_KEY) || '',
   plans: [],
   lastResult: null,
   pendingEmail: ''
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  captureReferralFromUrl();
   populateElectiveDropdowns();
   bindEvents();
   updateAuthButton();
@@ -62,6 +65,34 @@ document.addEventListener('DOMContentLoaded', () => {
   checkPaystackReturn();
   updateLiveAggregate();
 });
+
+function captureReferralFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref') || params.get('referral') || params.get('amb') || params.get('code');
+    if (ref && ref.trim()) {
+      const clean = ref.toUpperCase().trim();
+      state.referralCode = clean;
+      localStorage.setItem(REF_KEY, clean);
+    }
+    if (state.referralCode) {
+      const signUpRef = document.getElementById('signUpReferral');
+      if (signUpRef && !signUpRef.value) signUpRef.value = state.referralCode;
+    }
+  } catch (_) {}
+}
+
+function getActiveReferralCode() {
+  const fromPromo = val('promoInput').toUpperCase().trim();
+  const fromSignUp = val('signUpReferral').toUpperCase().trim();
+  const stored = state.referralCode || localStorage.getItem(REF_KEY) || '';
+  const code = fromSignUp || stored || fromPromo;
+  if (fromSignUp) {
+    state.referralCode = fromSignUp;
+    localStorage.setItem(REF_KEY, fromSignUp);
+  }
+  return code;
+}
 
 function populateElectiveDropdowns() {
   for (let i = 1; i <= 4; i++) {
@@ -126,8 +157,14 @@ function bindEvents() {
   document.getElementById('formResetOtp')?.addEventListener('submit', handleForgotStep2);
   document.getElementById('logoutBtn')?.addEventListener('click', handleLogout);
 
-  document.getElementById('openErrorModalBtn')?.addEventListener('click', () => { document.getElementById('errorModal').hidden = false; });
-  document.getElementById('errorModalClose')?.addEventListener('click', () => { document.getElementById('errorModal').hidden = true; });
+  document.getElementById('openErrorModalBtn')?.addEventListener('click', () => {
+    const m = document.getElementById('errorModal');
+    if (m) m.hidden = false;
+  });
+  document.getElementById('errorModalClose')?.addEventListener('click', () => {
+    const m = document.getElementById('errorModal');
+    if (m) m.hidden = true;
+  });
   document.getElementById('errorForm')?.addEventListener('submit', handleErrorReport);
 }
 
@@ -187,6 +224,8 @@ function updateLiveAggregate() {
   const eng = GRADE_POINTS[val('coreEnglish')] || 0;
   const math = GRADE_POINTS[val('coreMath')] || 0;
   const sci = GRADE_POINTS[val('coreScience')] || 0;
+  const soc = GRADE_POINTS[val('coreSocial')] || 0;
+  const bestThirdCore = Math.min(sci || 99, soc || 99);
   const els = [
     GRADE_POINTS[val('el1Grade')] || 0,
     GRADE_POINTS[val('el2Grade')] || 0,
@@ -195,18 +234,21 @@ function updateLiveAggregate() {
   ].filter(Boolean).sort((a, b) => a - b);
   const out = document.getElementById('liveAggValue');
   if (!out) return;
-  out.textContent = (eng && math && sci && els.length >= 3)
-    ? String(eng + math + sci + els[0] + els[1] + els[2])
+  out.textContent = (eng && math && bestThirdCore < 99 && els.length >= 3)
+    ? String(eng + math + bestThirdCore + els[0] + els[1] + els[2])
     : '—';
 }
 
 async function handleEligibilitySubmit(e) {
   e.preventDefault();
   const errBox = document.getElementById('formError');
-  errBox.hidden = true;
+  if (errBox) errBox.hidden = true;
 
   const shsProgramme = val('shsProgramme');
-  if (!shsProgramme) { errBox.textContent = 'Please select your SHS Programme.'; errBox.hidden = false; return; }
+  if (!shsProgramme) {
+    if (errBox) { errBox.textContent = 'Please select your SHS Programme.'; errBox.hidden = false; }
+    return;
+  }
 
   const core = {
     'English Language': val('coreEnglish'),
@@ -214,40 +256,65 @@ async function handleEligibilitySubmit(e) {
     'Integrated Science': val('coreScience'),
     'Social Studies': val('coreSocial')
   };
-  if (Object.values(core).some(v => !v)) { errBox.textContent = 'Please select grades for all 4 core subjects.'; errBox.hidden = false; return; }
+  if (Object.values(core).some(v => !v)) {
+    if (errBox) { errBox.textContent = 'Please select grades for all 4 core subjects.'; errBox.hidden = false; }
+    return;
+  }
 
   const electives = [];
   for (let i = 1; i <= 4; i++) {
     const subj = val(`el${i}Subj`);
     const grade = val(`el${i}Grade`);
-    if (!subj || !grade) { errBox.textContent = `Please select both subject and grade for Elective ${i}.`; errBox.hidden = false; return; }
+    if (!subj || !grade) {
+      if (errBox) { errBox.textContent = `Please select both subject and grade for Elective ${i}.`; errBox.hidden = false; }
+      return;
+    }
     electives.push({ subject: subj, grade });
   }
-  if (new Set(electives.map(x => x.subject)).size < 4) { errBox.textContent = 'Please choose 4 different elective subjects.'; errBox.hidden = false; return; }
+  if (new Set(electives.map(x => x.subject)).size < 4) {
+    if (errBox) { errBox.textContent = 'Please choose 4 different elective subjects.'; errBox.hidden = false; }
+    return;
+  }
 
   const btn = document.getElementById('checkBtn');
   setBtnLoading(btn, true, 'Checking...');
   try {
-    const res = await apiPost({ action: 'checkEligibility', token: state.token || '', shsProgramme, entryTrack: val('entryTrack') || 'ALL_WASSCE', core, electives });
+    const res = await apiPost({
+      action: 'checkEligibility',
+      token: state.token || '',
+      shsProgramme,
+      entryTrack: val('entryTrack') || 'ALL_WASSCE',
+      filter: val('entryTrack') || 'ALL_WASSCE',
+      core,
+      cores: core,
+      electives
+    });
     if (!res.ok) throw new Error(res.error || 'Could not check eligibility.');
     state.lastResult = res;
     renderResults(res);
-    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('resultsSection')?.scrollIntoView({ behavior: 'smooth' });
   } catch (err) {
-    errBox.textContent = err.message || 'Could not reach server. Please try again.';
-    errBox.hidden = false;
+    if (errBox) {
+      errBox.textContent = err.message || 'Could not reach server. Please try again.';
+      errBox.hidden = false;
+    } else {
+      showToast(err.message || 'Could not reach server.');
+    }
   } finally { setBtnLoading(btn, false); }
 }
 
 function renderResults(res) {
-  document.getElementById('resultsSection').hidden = false;
-  setText('resAggregate', res.aggregate);
-  setText('resQualifiedCount', res.qualifiedCount);
-  setText('resInstitutionCount', res.institutionCount);
-  setText('resSafeCount', res.safeCount);
-  setText('resPossibleCount', res.possibleCount);
-  setText('resReachCount', res.reachCount);
-  setText('resAlmostCount', res.almostQualifiedCount);
+  const section = document.getElementById('resultsSection');
+  if (section) section.hidden = false;
+
+  const summary = res.counts || res.summary || res;
+  setText('resAggregate', res.aggregate ?? summary.aggregate ?? '—');
+  setText('resQualifiedCount', res.qualifiedCount ?? summary.qualifiedCount ?? 0);
+  setText('resInstitutionCount', res.schoolsCount ?? res.institutionCount ?? summary.schoolsCount ?? 0);
+  setText('resSafeCount', res.safeCount ?? summary.safeCount ?? 0);
+  setText('resPossibleCount', res.possibleCount ?? summary.possibleCount ?? 0);
+  setText('resReachCount', res.reachCount ?? summary.reachCount ?? 0);
+  setText('resAlmostCount', res.almostCount ?? res.almostQualifiedCount ?? summary.almostCount ?? 0);
 
   const banner = document.getElementById('paywallBanner');
   const basicWarn = document.getElementById('basicWarningBanner');
@@ -257,82 +324,119 @@ function renderResults(res) {
   const almostList = document.getElementById('almostList');
 
   if (!res.unlocked) {
-    qualList.innerHTML = '';
-    almostList.innerHTML = '';
-    box.hidden = true;
-    basicWarn.hidden = true;
-    banner.hidden = false;
-    toggleBtn.textContent = 'Unlock Full Breakdown (Choose a Plan) ↓';
+    if (qualList) qualList.innerHTML = '';
+    if (almostList) almostList.innerHTML = '';
+    if (box) box.hidden = true;
+    if (basicWarn) basicWarn.hidden = true;
+    if (banner) banner.hidden = false;
+    if (toggleBtn) toggleBtn.textContent = 'Unlock Full Breakdown (Choose a Plan) ↓';
     return;
   }
 
-  banner.hidden = true;
-  basicWarn.hidden = Number(res.activePlanPrice || 0) >= 10;
-  toggleBtn.textContent = 'Hide Full Breakdown ↑';
-  box.hidden = false;
+  if (banner) banner.hidden = true;
+  const hasPdf = Boolean(res.pdfEmailed) || (res.access && res.access.pdf_enabled) || Number(res.activePlanPrice || 0) >= 10;
+  if (basicWarn) basicWarn.hidden = hasPdf;
+  if (toggleBtn) toggleBtn.textContent = 'Hide Full Breakdown ↑';
+  if (box) box.hidden = false;
   if (res.pdfEmailed) showToast('Your school-grouped PDF report has been emailed to you!');
 
   // GROUP BY SCHOOL with bold institution headings
   const allQual = res.qualified || [];
-  if (!allQual.length) {
-    qualList.innerHTML = '<p class="muted">No matching WASSCE programmes found for this filter.</p>';
-  } else {
-    const schoolMap = {};
-    allQual.forEach(p => {
-      const school = String(p.institution_name || 'Other Institution').trim();
-      if (!schoolMap[school]) schoolMap[school] = [];
-      schoolMap[school].push(p);
-    });
-    const schoolNames = Object.keys(schoolMap).sort();
+  if (qualList) {
+    if (!allQual.length) {
+      qualList.innerHTML = '<p class="muted">No matching WASSCE programmes found for this filter.</p>';
+    } else {
+      const schoolMap = {};
+      allQual.forEach(p => {
+        const school = String(p.institution_name || p.institution || 'Other Institution').trim();
+        if (!schoolMap[school]) schoolMap[school] = [];
+        schoolMap[school].push(p);
+      });
+      const schoolNames = Object.keys(schoolMap).sort();
 
-    qualList.innerHTML = schoolNames.map(school => {
-      const group = schoolMap[school];
-      return `
-        <div style="grid-column:1 / -1;margin-top:12px;">
-          <h4 style="margin:6px 0 8px;color:#0b1f4d;font-size:1.08rem;font-weight:900;border-bottom:2.5px solid #facc15;padding-bottom:5px;">
-            ${escapeHtml(school)} <span style="font-weight:600;color:#526077;font-size:0.88rem;">(${group.length} ${group.length === 1 ? 'programme' : 'programmes'})</span>
-          </h4>
-        </div>
-        ${group.map(p => `
-          <div class="prog-card">
-            <div class="prog-head">
-              <strong>${escapeHtml(p.name)}</strong>
-              <span class="tier-badge tier-${escapeHtml(p.tier.toLowerCase())}">${escapeHtml(p.tier)}</span>
-            </div>
-            <div class="prog-meta">${escapeHtml(p.entry_label || p.level)} &middot; Your agg: <strong>${res.aggregate}</strong> | Cut-off: <strong>${escapeHtml(p.cutoff_aggregate)}</strong></div>
-            ${(p.matched_electives && p.matched_electives.length)
-              ? `<div class="prog-meta" style="color:#065f46;font-weight:700;">Matched electives: ${escapeHtml(p.matched_electives.join(', '))}</div>`
-              : ''}
-            <div class="prog-meta">${p.deadline ? `Deadline: ${escapeHtml(String(p.deadline).slice(0, 10))} &middot; ` : ''}${escapeHtml(p.tuition_note || '')}</div>
+      qualList.innerHTML = schoolNames.map(school => {
+        const group = schoolMap[school];
+        return `
+          <div style="grid-column:1 / -1;margin-top:12px;">
+            <h4 style="margin:6px 0 8px;color:#0b1f4d;font-size:1.08rem;font-weight:900;border-bottom:2.5px solid #facc15;padding-bottom:5px;">
+              ${escapeHtml(school)} <span style="font-weight:600;color:#526077;font-size:0.88rem;">(${group.length} ${group.length === 1 ? 'programme' : 'programmes'})</span>
+            </h4>
           </div>
-        `).join('')}
-      `;
-    }).join('');
+          ${group.map(p => {
+            const pName = p.programme_name || p.name || 'Programme';
+            const tier = String(p.tier || p.chance || 'SAFE').toUpperCase();
+            const cutoff = p.cutoff ?? p.cutoff_aggregate ?? '—';
+            const entryLabel = p.category || p.entry_label || p.level || 'Undergraduate Regular';
+            const matched = p.matchedElectives || p.matched_electives || [];
+            return `
+              <div class="prog-card">
+                <div class="prog-head">
+                  <strong>${escapeHtml(pName)}</strong>
+                  <span class="tier-badge tier-${escapeHtml(tier.toLowerCase())}">${escapeHtml(tier)}</span>
+                </div>
+                <div class="prog-meta">${escapeHtml(entryLabel)} &middot; Your agg: <strong>${escapeHtml(res.aggregate)}</strong> | Cut-off: <strong>${escapeHtml(cutoff)}</strong></div>
+                ${matched.length
+                  ? `<div class="prog-meta" style="color:#065f46;font-weight:700;">Matched electives: ${escapeHtml(matched.join(', '))}</div>`
+                  : ''}
+                <div class="prog-meta">${p.deadline ? `Deadline: ${escapeHtml(String(p.deadline).slice(0, 10))} &middot; ` : ''}${escapeHtml(p.tuition_note || p.notes || '')}</div>
+              </div>
+            `;
+          }).join('')}
+        `;
+      }).join('');
+    }
   }
 
-  almostList.innerHTML = (res.almostQualified || []).length === 0
-    ? '<p class="muted">None right now.</p>'
-    : res.almostQualified.map(p => `
-      <div class="prog-card almost">
-        <strong>${escapeHtml(p.name)}</strong>
-        <div class="prog-meta"><strong>${escapeHtml(p.institution_name)}</strong> &middot; ${escapeHtml(p.entry_label || '')} &middot; Cut-off: ${escapeHtml(p.cutoff_aggregate)}</div>
-        <div class="prog-meta missing">Missing: ${escapeHtml((p.missing || []).join(', '))}</div>
-      </div>
-    `).join('');
+  if (almostList) {
+    almostList.innerHTML = (res.almostQualified || []).length === 0
+      ? '<p class="muted">None right now.</p>'
+      : res.almostQualified.map(p => {
+        const pName = p.programme_name || p.name || 'Programme';
+        const school = p.institution_name || p.institution || '';
+        const cutoff = p.cutoff ?? p.cutoff_aggregate ?? '—';
+        const missingText = Array.isArray(p.missing) && p.missing.length ? p.missing.join(', ') : (p.reason || '');
+        return `
+          <div class="prog-card almost">
+            <strong>${escapeHtml(pName)}</strong>
+            <div class="prog-meta"><strong>${escapeHtml(school)}</strong> &middot; ${escapeHtml(p.category || p.entry_label || '')} &middot; Cut-off: ${escapeHtml(cutoff)}</div>
+            ${missingText ? `<div class="prog-meta missing">${escapeHtml(missingText)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+  }
 }
 
 async function startCheckout(planCode, btn) {
-  if (!state.token) { showToast('Please sign in or create an account first.'); openAuthModal('viewSignIn'); return; }
+  if (!state.token) {
+    showToast('Please sign in or create an account first.');
+    openAuthModal('viewSignIn');
+    return;
+  }
   const statusEl = document.getElementById('paymentStatus');
   if (statusEl) statusEl.hidden = true;
   setBtnLoading(btn, true, 'Starting Paystack...');
   try {
-    const res = await apiPost({ action: 'initPayment', token: state.token, planCode, promoCode: val('promoInput').trim(), callbackUrl: window.location.origin + window.location.pathname });
+    const promoCode = val('promoInput').toUpperCase().trim();
+    const referralCode = getActiveReferralCode();
+    const res = await apiPost({
+      action: 'initPayment',
+      token: state.token,
+      email: state.user ? state.user.email : '',
+      userId: state.user ? state.user.user_id : '',
+      planCode,
+      promoCode,
+      referralCode,
+      callbackUrl: window.location.origin + window.location.pathname
+    });
     if (!res.ok) throw new Error(res.error || 'Could not start payment.');
     window.location.href = res.authorization_url;
   } catch (err) {
     showToast(err.message || 'Payment failed.');
-    if (statusEl) { statusEl.textContent = err.message; statusEl.className = 'status-banner error'; statusEl.hidden = false; }
+    if (statusEl) {
+      statusEl.textContent = err.message;
+      statusEl.className = 'status-banner error';
+      statusEl.hidden = false;
+    }
   } finally { setBtnLoading(btn, false); }
 }
 
@@ -344,23 +448,143 @@ async function checkPaystackReturn() {
   try {
     const res = await apiPost({ action: 'verifyPayment', reference: ref });
     if (!res.ok) throw new Error(res.error || 'Payment verification failed.');
-    showToast('Payment confirmed! Your full breakdown is now unlocked.');
+    showToast(res.message || 'Payment confirmed! Your full breakdown is now unlocked.');
     window.history.replaceState({}, document.title, window.location.pathname);
     if (state.token) loadAccount();
   } catch (err) { showToast(err.message); }
 }
 
-function openAuthModal(viewId) { document.getElementById('authModal').hidden = false; showAuthView(viewId || 'viewSignIn'); }
-function closeAuthModal() { document.getElementById('authModal').hidden = true; }
-function showAuthView(viewId) { setAuthStatus('', ''); document.querySelectorAll('.auth-view').forEach(v => (v.hidden = true)); const t = document.getElementById(viewId); if (t) t.hidden = false; }
-function setAuthStatus(msg, type) { const el = document.getElementById('authStatus'); if (!el) return; if (!msg) { el.hidden = true; return; } el.textContent = msg; el.className = 'status-banner ' + (type || 'info'); el.hidden = false; }
+function openAuthModal(viewId) {
+  const m = document.getElementById('authModal');
+  if (m) m.hidden = false;
+  showAuthView(viewId || 'viewSignIn');
+}
+function closeAuthModal() {
+  const m = document.getElementById('authModal');
+  if (m) m.hidden = true;
+}
+function showAuthView(viewId) {
+  setAuthStatus('', '');
+  document.querySelectorAll('.auth-view').forEach(v => (v.hidden = true));
+  const t = document.getElementById(viewId);
+  if (t) t.hidden = false;
+}
+function setAuthStatus(msg, type) {
+  const el = document.getElementById('authStatus');
+  if (!el) return;
+  if (!msg) { el.hidden = true; return; }
+  el.textContent = msg;
+  el.className = 'status-banner ' + (type || 'info');
+  el.hidden = false;
+}
 
-async function handleSignInStep1(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Sending OTP...'); try { const email = val('signInEmail'); const res = await apiPost({ action: 'login', email, password: val('signInPassword') }); if (!res.ok) throw new Error(res.error); state.pendingEmail = email; showAuthView('viewSignInOtp'); setAuthStatus(res.message, 'success'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
-async function handleSignInStep2(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Verifying...'); try { const res = await apiPost({ action: 'verifyLoginOtp', email: state.pendingEmail, otp: val('signInOtpInput') }); if (!res.ok) throw new Error(res.error); saveAuthSession(res.token, res.user); closeAuthModal(); showToast('Welcome back, ' + (res.user.full_name || 'Student') + '!'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
-async function handleSignUpStep1(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Creating Account...'); try { const email = val('signUpEmail'); const res = await apiPost({ action: 'signup', fullName: val('signUpName'), phone: val('signUpPhone'), email, dob: val('signUpDob'), password: val('signUpPassword'), referralCode: val('signUpReferral') }); if (!res.ok) throw new Error(res.error); state.pendingEmail = email; showAuthView('viewSignUpOtp'); setAuthStatus(res.message, 'success'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
-async function handleSignUpStep2(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Verifying...'); try { const res = await apiPost({ action: 'verifySignupOtp', email: state.pendingEmail, otp: val('signUpOtpInput') }); if (!res.ok) throw new Error(res.error); saveAuthSession(res.token, res.user); closeAuthModal(); showToast('Account verified! Welcome to CoursePath.'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
-async function handleForgotStep1(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Sending Code...'); try { const email = val('forgotEmail'); const res = await apiPost({ action: 'forgotPassword', email }); if (!res.ok) throw new Error(res.error); state.pendingEmail = email; showAuthView('viewResetOtp'); setAuthStatus(res.message, 'success'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
-async function handleForgotStep2(e) { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); setBtnLoading(btn, true, 'Updating...'); try { const res = await apiPost({ action: 'resetPassword', email: state.pendingEmail, otp: val('resetOtpInput'), newPassword: val('resetNewPassword') }); if (!res.ok) throw new Error(res.error); showAuthView('viewSignIn'); setAuthStatus(res.message, 'success'); } catch (err) { setAuthStatus(err.message, 'error'); } finally { setBtnLoading(btn, false); } }
+async function handleSignInStep1(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  setBtnLoading(btn, true, 'Sending OTP...');
+  try {
+    const email = val('signInEmail');
+    const res = await apiPost({ action: 'login', email, password: val('signInPassword') });
+    if (!res.ok) throw new Error(res.error);
+    state.pendingEmail = email;
+    showAuthView('viewSignInOtp');
+    setAuthStatus(res.message, 'success');
+  } catch (err) { setAuthStatus(err.message, 'error'); }
+  finally { setBtnLoading(btn, false); }
+}
+
+async function handleSignInStep2(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  setBtnLoading(btn, true, 'Verifying...');
+  try {
+    const otpVal = val('signInOtpInput');
+    const res = await apiPost({ action: 'verifyLoginOtp', email: state.pendingEmail, otp: otpVal, code: otpVal });
+    if (!res.ok) throw new Error(res.error);
+    saveAuthSession(res.token, res.user);
+    closeAuthModal();
+    showToast('Welcome back, ' + (res.user.full_name || 'Student') + '!');
+  } catch (err) { setAuthStatus(err.message, 'error'); }
+  finally { setBtnLoading(btn, false); }
+}
+
+async function handleSignUpStep1(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  setBtnLoading(btn, true, 'Creating Account...');
+  try {
+    const email = val('signUpEmail');
+    const refCode = val('signUpReferral').toUpperCase().trim() || state.referralCode || '';
+    if (refCode) {
+      state.referralCode = refCode;
+      localStorage.setItem(REF_KEY, refCode);
+    }
+    const res = await apiPost({
+      action: 'signup',
+      fullName: val('signUpName'),
+      phone: val('signUpPhone'),
+      email,
+      dob: val('signUpDob'),
+      password: val('signUpPassword'),
+      referralCode: refCode
+    });
+    if (!res.ok) throw new Error(res.error);
+    state.pendingEmail = email;
+    showAuthView('viewSignUpOtp');
+    setAuthStatus(res.message, 'success');
+  } catch (err) { setAuthStatus(err.message, 'error'); }
+  finally { setBtnLoading(btn, false); }
+}
+
+async function handleSignUpStep2(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  setBtnLoading(btn, true, 'Verifying...');
+  try {
+    const otpVal = val('signUpOtpInput');
+    const res = await apiPost({ action: 'verifySignupOtp', email: state.pendingEmail, otp: otpVal, code: otpVal });
+    if (!res.ok) throw new Error(res.error);
+    saveAuthSession(res.token, res.user);
+    closeAuthModal();
+    showToast('Account verified! Welcome to CoursePath.');
+  } catch (err) { setAuthStatus(err.message, 'error'); }
+  finally { setBtnLoading(btn, false); }
+}
+
+async function handleForgotStep1(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  setBtnLoading(btn, true, 'Sending Code...');
+  try {
+    const email = val('forgotEmail');
+    const res = await apiPost({ action: 'forgotPassword', email });
+    if (!res.ok) throw new Error(res.error);
+    state.pendingEmail = email;
+    showAuthView('viewResetOtp');
+    setAuthStatus(res.message, 'success');
+  } catch (err) { setAuthStatus(err.message, 'error'); }
+  finally { setBtnLoading(btn, false); }
+}
+
+async function handleForgotStep2(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  setBtnLoading(btn, true, 'Updating...');
+  try {
+    const otpVal = val('resetOtpInput');
+    const res = await apiPost({
+      action: 'resetPassword',
+      email: state.pendingEmail,
+      otp: otpVal,
+      code: otpVal,
+      newPassword: val('resetNewPassword')
+    });
+    if (!res.ok) throw new Error(res.error);
+    showAuthView('viewSignIn');
+    setAuthStatus(res.message, 'success');
+  } catch (err) { setAuthStatus(err.message, 'error'); }
+  finally { setBtnLoading(btn, false); }
+}
 
 async function loadAccount() {
   try {
@@ -368,34 +592,112 @@ async function loadAccount() {
     if (!res.ok) { clearAuthSession(); showAuthView('viewSignIn'); return; }
     setText('acctName', res.user.full_name || 'Student');
     setText('acctEmail', res.user.email || '');
-    document.getElementById('acctSubscriptions').innerHTML = (res.access || []).length === 0 ? '<p class="muted">No active paid plan yet.</p>' : res.access.map(a => `<div class="mini-row"><strong>${escapeHtml(a.plan_code)} &middot; ${escapeHtml(a.status)}</strong><span>${Number(a.checks_used || 0)}/${Number(a.checks_limit || 1)} checks</span></div>`).join('');
-    document.getElementById('acctSearches').innerHTML = (res.searches || []).length === 0 ? '<p class="muted">No saved searches yet.</p>' : res.searches.map(s => `<div class="mini-row"><span>Agg <strong>${escapeHtml(s.aggregate)}</strong> &middot; ${escapeHtml(s.qualified_count)} matches</span><span class="muted">${escapeHtml(String(s.created_at || '').slice(0, 10))}</span></div>`).join('');
+
+    // Handle both array (activePlans) and single object (access) returned by code.gs
+    const subs = Array.isArray(res.activePlans)
+      ? res.activePlans
+      : (Array.isArray(res.access) ? res.access : (res.access ? [res.access] : []));
+
+    const subEl = document.getElementById('acctSubscriptions');
+    if (subEl) {
+      subEl.innerHTML = subs.length === 0
+        ? '<p class="muted">No active paid plan yet.</p>'
+        : subs.map(a => {
+          const rem = Number(a.checks_remaining ?? Math.max(0, Number(a.checks_limit || 1) - Number(a.checks_used || 0)));
+          const limit = Number(a.checks_limit || rem || 1);
+          const label = limit >= 999 ? 'Unlimited checks' : `${rem} check${rem === 1 ? '' : 's'} left`;
+          return `<div class="mini-row"><strong>${escapeHtml(a.plan_name || a.plan_code)} &middot; ${escapeHtml(a.status || 'ACTIVE')}</strong><span>${escapeHtml(label)}</span></div>`;
+        }).join('');
+    }
+
+    const srchEl = document.getElementById('acctSearches');
+    if (srchEl) {
+      const searches = Array.isArray(res.searches) ? res.searches : [];
+      srchEl.innerHTML = searches.length === 0
+        ? '<p class="muted">No saved searches yet.</p>'
+        : searches.map(s => `<div class="mini-row"><span>Agg <strong>${escapeHtml(s.aggregate)}</strong> &middot; ${escapeHtml(s.qualified_count)} matches</span><span class="muted">${escapeHtml(String(s.created_at || '').slice(0, 10))}</span></div>`).join('');
+    }
   } catch (err) { setAuthStatus(err.message, 'error'); }
 }
 
-async function handleLogout() { if (state.token) apiPost({ action: 'logout', token: state.token }).catch(() => {}); clearAuthSession(); closeAuthModal(); showToast('Signed out.'); }
-function saveAuthSession(token, user) { state.token = token; state.user = user; localStorage.setItem(TOKEN_KEY, token); localStorage.setItem(USER_KEY, JSON.stringify(user)); updateAuthButton(); }
-function clearAuthSession() { state.token = ''; state.user = null; localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); updateAuthButton(); }
-function updateAuthButton() { const btn = document.getElementById('authBtn'); if (btn) btn.textContent = (state.user && state.user.full_name) ? state.user.full_name.split(' ')[0] : 'Sign In'; }
+async function handleLogout() {
+  if (state.token) apiPost({ action: 'logout', token: state.token }).catch(() => {});
+  clearAuthSession();
+  closeAuthModal();
+  showToast('Signed out.');
+}
+
+function saveAuthSession(token, user) {
+  state.token = token;
+  state.user = user;
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  updateAuthButton();
+}
+
+function clearAuthSession() {
+  state.token = '';
+  state.user = null;
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  updateAuthButton();
+}
+
+function updateAuthButton() {
+  const btn = document.getElementById('authBtn');
+  if (btn) btn.textContent = (state.user && state.user.full_name) ? state.user.full_name.split(' ')[0] : 'Sign In';
+}
 
 async function handleErrorReport(e) {
   e.preventDefault();
   const btn = e.target.querySelector('button[type="submit"]');
   setBtnLoading(btn, true, 'Sending...');
   try {
-    const res = await apiPost({ action: 'reportError', email: state.user ? state.user.email : val('errorEmail'), page: 'index.html', message: val('errorMessage') });
+    const res = await apiPost({
+      action: 'reportError',
+      userId: state.user ? state.user.user_id : '',
+      email: state.user ? state.user.email : val('errorEmail'),
+      page: 'index.html',
+      message: val('errorMessage')
+    });
     if (!res.ok) throw new Error(res.error);
-    document.getElementById('errorModal').hidden = true; e.target.reset(); showToast('Thank you! Your report has been received.');
+    const m = document.getElementById('errorModal');
+    if (m) m.hidden = true;
+    e.target.reset();
+    showToast('Thank you! Your report has been received.');
   } catch (err) { showToast(err.message); }
   finally { setBtnLoading(btn, false); }
 }
 
+function safeParse(str, fallback) {
+  try { return str ? JSON.parse(str) : fallback; } catch (_) { return fallback; }
+}
 function val(id) { const el = document.getElementById(id); return el ? el.value : ''; }
 function setText(id, text) { const el = document.getElementById(id); if (el) el.textContent = String(text ?? ''); }
 function setBtnLoading(btn, loading, label) {
   if (!btn) return;
-  if (loading) { if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(label || 'Loading...')}`; }
-  else { btn.disabled = false; if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml; }
+  if (loading) {
+    if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(label || 'Loading...')}`;
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+  }
 }
-function showToast(msg) { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => { t.hidden = true; }, 4500); }
-function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
+}
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
