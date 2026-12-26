@@ -78,6 +78,8 @@ function captureReferralFromUrl() {
     if (state.referralCode) {
       const signUpRef = document.getElementById('signUpReferral');
       if (signUpRef && !signUpRef.value) signUpRef.value = state.referralCode;
+      const promoInput = document.getElementById('promoInput');
+      if (promoInput && !promoInput.value) promoInput.value = state.referralCode;
     }
   } catch (_) {}
 }
@@ -303,6 +305,13 @@ async function handleEligibilitySubmit(e) {
   } finally { setBtnLoading(btn, false); }
 }
 
+function tierChipClass(tier) {
+  const t = String(tier || 'SAFE').toUpperCase();
+  if (t === 'POSSIBLE') return 'chip-possible';
+  if (t === 'REACH') return 'chip-reach';
+  return 'chip-safe';
+}
+
 function renderResults(res) {
   const section = document.getElementById('resultsSection');
   if (section) section.hidden = false;
@@ -338,13 +347,18 @@ function renderResults(res) {
   if (basicWarn) basicWarn.hidden = hasPdf;
   if (toggleBtn) toggleBtn.textContent = 'Hide Full Breakdown ↑';
   if (box) box.hidden = false;
-  if (res.pdfEmailed) showToast('Your school-grouped PDF report has been emailed to you!');
 
-  // GROUP BY SCHOOL with bold institution headings
+  if (res.pdfEmailed) {
+    showToast('Your school-grouped PDF report has been emailed to you!');
+  } else if (hasPdf && res.pdfError) {
+    showToast('Results unlocked! PDF email issue: ' + res.pdfError);
+  }
+
+  // GROUP BY SCHOOL using matching .school-group / .school-group-head classes
   const allQual = res.qualified || [];
   if (qualList) {
     if (!allQual.length) {
-      qualList.innerHTML = '<p class="muted">No matching WASSCE programmes found for this filter.</p>';
+      qualList.innerHTML = '<p style="color:#64748b;font-size:0.9rem;">No matching WASSCE programmes found for this filter.</p>';
     } else {
       const schoolMap = {};
       allQual.forEach(p => {
@@ -357,31 +371,34 @@ function renderResults(res) {
       qualList.innerHTML = schoolNames.map(school => {
         const group = schoolMap[school];
         return `
-          <div style="grid-column:1 / -1;margin-top:12px;">
-            <h4 style="margin:6px 0 8px;color:#0b1f4d;font-size:1.08rem;font-weight:900;border-bottom:2.5px solid #facc15;padding-bottom:5px;">
-              ${escapeHtml(school)} <span style="font-weight:600;color:#526077;font-size:0.88rem;">(${group.length} ${group.length === 1 ? 'programme' : 'programmes'})</span>
-            </h4>
-          </div>
-          ${group.map(p => {
-            const pName = p.programme_name || p.name || 'Programme';
-            const tier = String(p.tier || p.chance || 'SAFE').toUpperCase();
-            const cutoff = p.cutoff ?? p.cutoff_aggregate ?? '—';
-            const entryLabel = p.category || p.entry_label || p.level || 'Undergraduate Regular';
-            const matched = p.matchedElectives || p.matched_electives || [];
-            return `
-              <div class="prog-card">
-                <div class="prog-head">
-                  <strong>${escapeHtml(pName)}</strong>
-                  <span class="tier-badge tier-${escapeHtml(tier.toLowerCase())}">${escapeHtml(tier)}</span>
+          <div class="school-group">
+            <div class="school-group-head">
+              ${escapeHtml(school)}
+              <span>${group.length} ${group.length === 1 ? 'programme' : 'programmes'}</span>
+            </div>
+            ${group.map(p => {
+              const pName = p.programme_name || p.name || 'Programme';
+              const tier = String(p.tier || p.chance || 'SAFE').toUpperCase();
+              const cutoff = p.cutoff ?? p.cutoff_aggregate ?? '—';
+              const entryLabel = p.category || p.entry_label || p.level || 'Undergraduate Regular';
+              const matched = p.matchedElectives || p.matched_electives || [];
+              return `
+                <div class="prog-card">
+                  <div class="prog-card-top">
+                    <span class="prog-name">${escapeHtml(pName)}</span>
+                    <span class="status-chip ${tierChipClass(tier)}">${escapeHtml(tier)}</span>
+                  </div>
+                  <div class="prog-meta">${escapeHtml(entryLabel)} &middot; Your agg: <strong>${escapeHtml(res.aggregate)}</strong> | Cut-off: <strong>${escapeHtml(cutoff)}</strong></div>
+                  ${matched.length
+                    ? `<div class="prog-electives" style="color:#166534;font-weight:700;">Matched electives: ${escapeHtml(matched.join(', '))}</div>`
+                    : ''}
+                  ${(p.deadline || p.tuition_note || p.notes)
+                    ? `<div class="prog-meta">${p.deadline ? `Deadline: ${escapeHtml(String(p.deadline).slice(0, 10))} &middot; ` : ''}${escapeHtml(p.tuition_note || p.notes || '')}</div>`
+                    : ''}
                 </div>
-                <div class="prog-meta">${escapeHtml(entryLabel)} &middot; Your agg: <strong>${escapeHtml(res.aggregate)}</strong> | Cut-off: <strong>${escapeHtml(cutoff)}</strong></div>
-                ${matched.length
-                  ? `<div class="prog-meta" style="color:#065f46;font-weight:700;">Matched electives: ${escapeHtml(matched.join(', '))}</div>`
-                  : ''}
-                <div class="prog-meta">${p.deadline ? `Deadline: ${escapeHtml(String(p.deadline).slice(0, 10))} &middot; ` : ''}${escapeHtml(p.tuition_note || p.notes || '')}</div>
-              </div>
-            `;
-          }).join('')}
+              `;
+            }).join('')}
+          </div>
         `;
       }).join('');
     }
@@ -389,20 +406,23 @@ function renderResults(res) {
 
   if (almostList) {
     almostList.innerHTML = (res.almostQualified || []).length === 0
-      ? '<p class="muted">None right now.</p>'
-      : res.almostQualified.map(p => {
+      ? '<p style="color:#64748b;font-size:0.9rem;">None right now.</p>'
+      : `<div class="school-group">${res.almostQualified.map(p => {
         const pName = p.programme_name || p.name || 'Programme';
         const school = p.institution_name || p.institution || '';
         const cutoff = p.cutoff ?? p.cutoff_aggregate ?? '—';
         const missingText = Array.isArray(p.missing) && p.missing.length ? p.missing.join(', ') : (p.reason || '');
         return `
-          <div class="prog-card almost">
-            <strong>${escapeHtml(pName)}</strong>
+          <div class="prog-card">
+            <div class="prog-card-top">
+              <span class="prog-name">${escapeHtml(pName)}</span>
+              <span class="status-chip" style="background:#fee2e2;color:#991b1b;">ALMOST</span>
+            </div>
             <div class="prog-meta"><strong>${escapeHtml(school)}</strong> &middot; ${escapeHtml(p.category || p.entry_label || '')} &middot; Cut-off: ${escapeHtml(cutoff)}</div>
-            ${missingText ? `<div class="prog-meta missing">${escapeHtml(missingText)}</div>` : ''}
+            ${missingText ? `<div class="prog-meta" style="color:#991b1b;font-weight:600;">${escapeHtml(missingText)}</div>` : ''}
           </div>
         `;
-      }).join('');
+      }).join('')}</div>`;
   }
 }
 
@@ -601,12 +621,12 @@ async function loadAccount() {
     const subEl = document.getElementById('acctSubscriptions');
     if (subEl) {
       subEl.innerHTML = subs.length === 0
-        ? '<p class="muted">No active paid plan yet.</p>'
+        ? '<p style="color:#64748b;font-size:0.86rem;">No active paid plan yet.</p>'
         : subs.map(a => {
           const rem = Number(a.checks_remaining ?? Math.max(0, Number(a.checks_limit || 1) - Number(a.checks_used || 0)));
           const limit = Number(a.checks_limit || rem || 1);
           const label = limit >= 999 ? 'Unlimited checks' : `${rem} check${rem === 1 ? '' : 's'} left`;
-          return `<div class="mini-row"><strong>${escapeHtml(a.plan_name || a.plan_code)} &middot; ${escapeHtml(a.status || 'ACTIVE')}</strong><span>${escapeHtml(label)}</span></div>`;
+          return `<div class="acct-item" style="display:flex;justify-content:space-between;gap:8px;"><strong>${escapeHtml(a.plan_name || a.plan_code)} &middot; ${escapeHtml(a.status || 'ACTIVE')}</strong><span>${escapeHtml(label)}</span></div>`;
         }).join('');
     }
 
@@ -614,8 +634,8 @@ async function loadAccount() {
     if (srchEl) {
       const searches = Array.isArray(res.searches) ? res.searches : [];
       srchEl.innerHTML = searches.length === 0
-        ? '<p class="muted">No saved searches yet.</p>'
-        : searches.map(s => `<div class="mini-row"><span>Agg <strong>${escapeHtml(s.aggregate)}</strong> &middot; ${escapeHtml(s.qualified_count)} matches</span><span class="muted">${escapeHtml(String(s.created_at || '').slice(0, 10))}</span></div>`).join('');
+        ? '<p style="color:#64748b;font-size:0.86rem;">No saved searches yet.</p>'
+        : searches.map(s => `<div class="acct-item" style="display:flex;justify-content:space-between;gap:8px;"><span>Agg <strong>${escapeHtml(s.aggregate)}</strong> &middot; ${escapeHtml(s.qualified_count)} matches</span><span style="color:#64748b;">${escapeHtml(String(s.created_at || '').slice(0, 10))}</span></div>`).join('');
     }
   } catch (err) { setAuthStatus(err.message, 'error'); }
 }
@@ -679,7 +699,7 @@ function setBtnLoading(btn, loading, label) {
   if (loading) {
     if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(label || 'Loading...')}`;
+    btn.textContent = label || 'Loading...';
   } else {
     btn.disabled = false;
     if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
