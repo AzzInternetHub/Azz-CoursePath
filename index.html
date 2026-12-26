@@ -174,18 +174,18 @@
             </div>
           </div>
 
-          <div id="basicWarningBanner" class="paywall-card" style="background:#fffbeb;border-color:#d97706;" hidden>
+          <div id="basicWarningBanner" class="paywall-card paywall-warn" hidden>
             <div class="paywall-icon" aria-hidden="true">⚠️</div>
             <div>
-              <h3 style="color:#92400e;">Basic Plan (GH₵6) — Print Before Closing This Window</h3>
-              <p style="color:#78350f;">The GH₵6 Basic plan does not include an emailed PDF. If you exit or refresh this page, you will lose access to this breakdown. Use the <strong>Print / Save PDF</strong> button below to keep a copy.</p>
+              <h3>Basic Plan (GH₵6) — Print Before Closing This Window</h3>
+              <p>The GH₵6 Basic plan does not include an emailed PDF. If you exit or refresh this page, you will lose access to this breakdown. Use the <strong>Print / Save PDF</strong> button below to keep a copy.</p>
             </div>
           </div>
 
           <button id="togglePhase2Breakdown" class="btn btn-navy btn-block btn-lg" type="button">Unlock Full Breakdown (Choose a Plan) ↓</button>
 
           <div id="breakdownContainer" class="breakdown-wrap" hidden>
-            <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+            <div class="breakdown-actions">
               <button id="printResultsBtn" class="btn btn-yellow btn-sm" type="button">🖨 Print / Save PDF</button>
             </div>
             <h3 class="breakdown-title">Qualified Programmes (Grouped by School)</h3>
@@ -234,7 +234,7 @@
 
       <div id="viewSignIn" class="auth-view">
         <h3>Welcome Back</h3>
-        <p class="modal-sub">Sign in with your email and password. We'll send a 6-digit 2FA code to keep your account safe.</p>
+        <p class="modal-sub">Sign in with your email and password. We'll send a 6-digit 2FA code to your email &amp; SMS.</p>
         <form id="formSignIn" class="form-stack">
           <div class="field"><label for="signInEmail">Email Address</label><input id="signInEmail" type="email" placeholder="you@example.com" required /></div>
           <div class="field"><label for="signInPassword">Password</label><input id="signInPassword" type="password" placeholder="Enter password" required /></div>
@@ -248,7 +248,7 @@
 
       <div id="viewSignInOtp" class="auth-view" hidden>
         <h3>Enter 2FA Code</h3>
-        <p class="modal-sub">Check your email inbox (or Spam folder) for the 6-digit code.</p>
+        <p class="modal-sub">Enter the 6-digit code sent to your email (check Spam) or SMS.</p>
         <form id="formSignInOtp" class="form-stack">
           <input id="signInOtpInput" class="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required />
           <button class="btn btn-yellow btn-block" type="submit">Verify &amp; Sign In</button>
@@ -265,15 +265,15 @@
           <div class="field"><label for="signUpEmail">Email Address</label><input id="signUpEmail" type="email" placeholder="you@example.com" required /></div>
           <div class="field"><label for="signUpDob">Date of Birth</label><input id="signUpDob" type="date" required /></div>
           <div class="field"><label for="signUpPassword">Password (min 6 characters)</label><input id="signUpPassword" type="password" minlength="6" placeholder="Create a password" required /></div>
-          <div class="field"><label for="signUpReferral">Referral Code (optional)</label><input id="signUpReferral" type="text" placeholder="Optional code" /></div>
+          <div class="field"><label for="signUpReferral">Referral Code (optional)</label><input id="signUpReferral" type="text" placeholder="Optional code" autocomplete="off" /></div>
           <button class="btn btn-navy btn-block" type="submit">Create Account &amp; Send OTP</button>
         </form>
         <div class="auth-links"><button class="link-btn" type="button" data-auth-nav="viewSignIn">Already have an account? Sign In</button></div>
       </div>
 
       <div id="viewSignUpOtp" class="auth-view" hidden>
-        <h3>Verify Your Email</h3>
-        <p class="modal-sub">Enter the 6-digit code sent to your email to activate your account.</p>
+        <h3>Verify Your Account</h3>
+        <p class="modal-sub">Enter the 6-digit code sent to your email or SMS to activate your account.</p>
         <form id="formSignUpOtp" class="form-stack">
           <input id="signUpOtpInput" class="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required />
           <button class="btn btn-yellow btn-block" type="submit">Verify &amp; Activate</button>
@@ -282,7 +282,7 @@
 
       <div id="viewForgot" class="auth-view" hidden>
         <h3>Reset Password</h3>
-        <p class="modal-sub">Enter your account email to receive a 6-digit reset code.</p>
+        <p class="modal-sub">Enter your account email to receive a 6-digit reset code via email &amp; SMS.</p>
         <form id="formForgot" class="form-stack">
           <input id="forgotEmail" type="email" placeholder="you@example.com" required />
           <button class="btn btn-navy btn-block" type="submit">Send Reset Code</button>
@@ -292,6 +292,7 @@
 
       <div id="viewResetOtp" class="auth-view" hidden>
         <h3>Set New Password</h3>
+        <p class="modal-sub">Enter the 6-digit code sent to your email or SMS and choose a new password.</p>
         <form id="formResetOtp" class="form-stack">
           <input id="resetOtpInput" class="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required />
           <input id="resetNewPassword" type="password" minlength="6" placeholder="New password (min 6 chars)" required />
